@@ -1,7 +1,5 @@
 import Link from "next/link";
-import { loginAction } from "@/app/actions/auth";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { LoginForm } from "@/components/auth/login-form";
 import { SiteHeader } from "@/components/layout/site-header";
 import { DEMO_USERS } from "@/lib/constants";
 import { isDemoMode } from "@/lib/config";
@@ -20,14 +18,7 @@ export default async function LoginPage({
         <h1 className="font-display text-3xl font-bold text-center">Sign in</h1>
         <p className="mt-2 text-center text-sm text-[var(--voci-navy)]/70">VOCI Member & Leader Portal</p>
 
-        <form action={loginAction} className="mt-8 space-y-4">
-          <input type="hidden" name="next" value={next ?? "/portal"} />
-          <Input name="email" type="email" placeholder="Email" required />
-          <Input name="password" type="password" placeholder="Password" required />
-          <Button type="submit" className="w-full">
-            Sign in
-          </Button>
-        </form>
+        <LoginForm next={next ?? "/portal"} />
 
         {isDemoMode && (
           <div className="mt-8 rounded-lg border border-[var(--voci-gold)]/40 bg-[var(--voci-cream)] p-4 text-sm">

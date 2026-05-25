@@ -11,7 +11,7 @@ export function ApplicationReviewForm({ id }: { id: string }) {
     const fd = new FormData();
     fd.set("id", id);
     fd.set("status", status);
-    start(() => reviewApplicationAction(fd));
+    start(() => { void reviewApplicationAction(fd); });
   }
 
   return (

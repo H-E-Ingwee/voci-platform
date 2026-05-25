@@ -1,6 +1,8 @@
 # VOCI Platform
 
-Digital platform for the **Voice of Change Initiative (VOCI)** — public growth site, member portal, and leader admin on Next.js + Supabase.
+Digital platform for the **Voice of Change Initiative (VOCI)** — integrates the [VOCIAPP](../VOCIAPP) public website brand/content with the operational member portal and admin system (Next.js + Supabase).
+
+**Migrated from VOCIAPP:** Home, About, Programs, Events, Resources, Team, Contact, Privacy, Terms + new Cohort 1 Report & Leadership pages.
 
 ## Features (Phase 1 MVP)
 

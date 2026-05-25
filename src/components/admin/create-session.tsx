@@ -13,7 +13,7 @@ export function CreateSessionForm() {
       className="mt-6 grid gap-3 rounded-xl bg-white/10 p-4 md:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
-        start(() => createSessionAction(new FormData(e.currentTarget)));
+        start(() => { void createSessionAction(new FormData(e.currentTarget)); });
       }}
     >
       <Input name="title" placeholder="Session title" required className="bg-white text-[var(--voci-navy)]" />

@@ -1,22 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --voci-navy: #0b1f3a;
-  --voci-navy-light: #152d4f;
-  --voci-gold: #c9a227;
-  --voci-gold-light: #e8d48b;
-  --voci-cream: #f8f6f0;
-  --voci-white: #ffffff;
-  --voci-success: #1b7a4e;
-  --voci-warning: #b45309;
-  --voci-danger: #b91c1c;
-  --background: var(--voci-cream);
-  --foreground: var(--voci-navy);
+  --voci-blue: #007bff;
+  --voci-red: #b00000;
+  --voci-gold: #c28b00;
+  --voci-dark-blue: #14213d;
+  --voci-light-blue: #e6f2ff;
+  --voci-gray-text: #5a6268;
+  --background: #ffffff;
+  --foreground: var(--voci-dark-blue);
+  --font-display: var(--font-montserrat), system-ui, sans-serif;
+  --font-body: var(--font-open-sans), system-ui, sans-serif;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-voci-blue: var(--voci-blue);
+  --color-voci-red: var(--voci-red);
+  --color-voci-gold: var(--voci-gold);
+  --color-voci-dark-blue: var(--voci-dark-blue);
+  --color-voci-light-blue: var(--voci-light-blue);
   --font-sans: var(--font-body);
   --font-serif: var(--font-display);
 }
@@ -24,9 +28,52 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-body), system-ui, sans-serif;
+  font-family: var(--font-body);
+  line-height: 1.75;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .font-display {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display);
+}
+
+.btn-pill {
+  border-radius: 9999px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+}
+
+.section-subtitle {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero-overlay {
+  background: linear-gradient(rgba(0, 0, 0, 0.65), rgba(20, 33, 61, 0.75));
+}
+
+.page-hero {
+  min-height: 42vh;
+  display: flex;
+  align-items: center;
+  background-size: cover;
+  background-position: center;
+  position: relative;
 }

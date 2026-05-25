@@ -17,7 +17,7 @@ export function GradeForm({ submission }: { submission: Submission }) {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
         fd.set("id", submission.id);
-        start(() => gradeSubmissionAction(fd));
+        start(() => { void gradeSubmissionAction(fd); });
       }}
     >
       <Input name="grade" type="number" min="0" max="100" placeholder="Grade" defaultValue={submission.grade} className="w-24" />

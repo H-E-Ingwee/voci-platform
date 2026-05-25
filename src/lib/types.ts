@@ -83,6 +83,7 @@ export interface Submission {
   grade?: number;
   feedback?: string;
   submitted_at?: string;
+  graded_at?: string;
 }
 
 export interface VoiceAssessment {

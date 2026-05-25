@@ -4,11 +4,11 @@ import { ButtonHTMLAttributes, forwardRef } from "react";
 type Variant = "primary" | "secondary" | "outline" | "ghost" | "danger";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-[var(--voci-gold)] text-[var(--voci-navy)] hover:bg-[var(--voci-gold-light)] font-semibold",
-  secondary: "bg-[var(--voci-navy)] text-white hover:bg-[var(--voci-navy-light)]",
-  outline: "border-2 border-[var(--voci-navy)] text-[var(--voci-navy)] hover:bg-[var(--voci-navy)] hover:text-white",
-  ghost: "text-[var(--voci-navy)] hover:bg-[var(--voci-cream)]",
-  danger: "bg-[var(--voci-danger)] text-white hover:opacity-90",
+  primary: "bg-[var(--voci-blue)] text-white hover:bg-[#0069d9] font-semibold",
+  secondary: "bg-[var(--voci-dark-blue)] text-white hover:opacity-90",
+  outline: "border-2 border-[var(--voci-blue)] text-[var(--voci-blue)] hover:bg-[var(--voci-blue)] hover:text-white",
+  ghost: "text-[var(--voci-dark-blue)] hover:bg-[var(--voci-light-blue)]",
+  danger: "bg-[var(--voci-red)] text-white hover:opacity-90",
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

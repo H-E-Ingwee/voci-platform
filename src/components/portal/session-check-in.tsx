@@ -12,7 +12,7 @@ export function SessionCheckIn({ sessionId, checked }: { sessionId: string; chec
       variant={checked ? "secondary" : "primary"}
       size="sm"
       disabled={pending || checked}
-      onClick={() => start(() => checkInSessionAction(sessionId))}
+      onClick={() => start(() => { void checkInSessionAction(sessionId); })}
     >
       {checked ? "Checked in" : pending ? "…" : "Check in"}
     </Button>

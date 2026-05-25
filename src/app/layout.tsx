@@ -1,26 +1,33 @@
 import type { Metadata } from "next";
-import { DM_Sans, Playfair_Display } from "next/font/google";
+import { Montserrat, Open_Sans } from "next/font/google";
 import "./globals.css";
 import { SITE } from "@/lib/constants";
 
-const display = Playfair_Display({
-  variable: "--font-display",
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
   subsets: ["latin"],
-  weight: ["600", "700"],
+  weight: ["400", "600", "700"],
 });
 
-const body = DM_Sans({
-  variable: "--font-body",
+const openSans = Open_Sans({
+  variable: "--font-open-sans",
   subsets: ["latin"],
+  weight: ["400", "600", "700"],
 });
 
 export const metadata: Metadata = {
   title: {
-    default: `${SITE.name} — ${SITE.fullName}`,
+    default: `${SITE.name} | ${SITE.fullName}`,
     template: `%s | ${SITE.name}`,
   },
-  description: SITE.tagline,
+  description:
+    "Empowering individuals with exceptional communication skills, authentic personal branding, and principled leadership to create meaningful impact.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  openGraph: {
+    title: SITE.fullName,
+    description: SITE.tagline,
+    images: ["/images/voci-logo.png"],
+  },
 };
 
 export default function RootLayout({
@@ -29,7 +36,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} h-full`}>
+    <html lang="en" className={`${montserrat.variable} ${openSans.variable} h-full scroll-smooth`}>
       <body className="min-h-full flex flex-col antialiased">{children}</body>
     </html>
   );
