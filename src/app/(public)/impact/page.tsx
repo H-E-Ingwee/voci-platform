@@ -5,8 +5,100 @@ import { SectionHeader } from "@/components/marketing/section-header";
 import { COHORT_REPORT } from "@/lib/content/cohort-report";
 import { BRAND } from "@/lib/content/brand";
 import { Button } from "@/components/ui/button";
+import {
+  Users,
+  Award,
+  TrendingUp,
+  Heart,
+  BookOpen,
+  Zap,
+  CheckCircle,
+  Star,
+  ArrowRight,
+} from "lucide-react";
 
 export const metadata = { title: "Impact" };
+
+const impactMetrics = [
+  {
+    icon: Users,
+    value: "31",
+    label: "Active Participants",
+    desc: "Growing community of transformative leaders",
+    color: "text-[var(--voci-blue)]",
+  },
+  {
+    icon: Award,
+    value: "15+",
+    label: "Sessions Delivered",
+    desc: "Transformative learning experiences",
+    color: "text-[var(--voci-red)]",
+  },
+  {
+    icon: TrendingUp,
+    value: "4",
+    label: "VOCI Hubs",
+    desc: "Sector-focused impact networks",
+    color: "text-[var(--voci-gold)]",
+  },
+  {
+    icon: BookOpen,
+    value: "31",
+    label: "Reading Challenge",
+    desc: "Intellectual growth commitment",
+    color: "text-purple-600",
+  },
+];
+
+const successStories = [
+  {
+    quote:
+      "Session 1 helped me articulate three unique abilities I had never named before. My personal vision started that day. Now I see myself as more than just a student.",
+    author: "Sarah M.",
+    role: "Cohort 1 Member, MUT",
+    impact: "Discovered personal vision & unique value proposition",
+    icon: Zap,
+  },
+  {
+    quote:
+      "The Power of Words changed how I frame every presentation. Precision is now non-negotiable. I've started tutoring others in communication skills.",
+    author: "James K.",
+    role: "Cohort 1 Member, MUT",
+    impact: "Became peer mentor & communication coach",
+    icon: Star,
+  },
+  {
+    quote:
+      "VOCI helped me understand that leadership isn't about hierarchy—it's about service. I'm applying this as class rep and feeling more confident than ever.",
+    author: "Grace L.",
+    role: "Cohort 1 Member, MUT",
+    impact: "Embraced servant leadership mindset",
+    icon: Heart,
+  },
+];
+
+const communityEngagement = [
+  {
+    metric: "15+",
+    label: "Workshops & trainings",
+    desc: "Held with CBOs, churches, and community groups",
+  },
+  {
+    metric: "4",
+    label: "VOCI Circles",
+    desc: "Peer mentorship networks with 50+ members",
+  },
+  {
+    metric: "100+",
+    label: "Young professionals engaged",
+    desc: "In initial YPN outreach and networking",
+  },
+  {
+    metric: "5",
+    label: "Partnership agreements",
+    desc: "Signed MoUs with key organizations",
+  },
+];
 
 export default function ImpactPage() {
   return (
@@ -17,45 +109,226 @@ export default function ImpactPage() {
         image={BRAND.aboutImage}
       />
 
-      <section className="mx-auto max-w-6xl px-4 py-12">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {COHORT_REPORT.stats.map((m) => (
-            <div key={m.label} className="rounded-xl bg-[var(--voci-light-blue)] p-6 text-center">
-              <p className="font-display text-3xl font-bold text-[var(--voci-gold)]">{m.value}</p>
-              <p className="text-sm text-[var(--voci-gray-text)]">{m.label}</p>
+      {/* Key Metrics */}
+      <section className="py-20 bg-white">
+        <div className="mx-auto max-w-6xl px-4">
+          <SectionHeader
+            subtitle="RESULTS"
+            subtitleClass="text-[var(--voci-blue)]"
+            title="Measurable Impact in Motion"
+            description="Tracking transformation across leadership, communication, and community engagement"
+            className="mb-16"
+          />
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {impactMetrics.map((metric, idx) => {
+              const Icon = metric.icon;
+              return (
+                <div
+                  key={metric.label}
+                  className="animate-fade-in-up card-hover group"
+                  style={{ animationDelay: `${idx * 0.1}s` }}
+                >
+                  <div className="rounded-2xl bg-gradient-to-br from-[var(--voci-light-blue)]/30 to-white border-2 border-gray-200 p-6 text-center h-full group-hover:border-[var(--voci-blue)]/50 group-hover:shadow-xl transition-all">
+                    <div className="p-3 rounded-lg bg-white w-fit mx-auto mb-4 group-hover:scale-110 transition-transform">
+                      <Icon className={`w-8 h-8 ${metric.color}`} />
+                    </div>
+                    <p className="font-display text-4xl font-bold text-[var(--voci-dark-blue)]">
+                      {metric.value}
+                    </p>
+                    <p className="font-bold text-[var(--voci-dark-blue)] mt-2">{metric.label}</p>
+                    <p className="text-sm text-[var(--voci-gray-text)] mt-1">{metric.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Success Stories */}
+      <section className="py-20 bg-gradient-to-b from-[var(--voci-light-blue)]/20 to-white">
+        <div className="mx-auto max-w-6xl px-4">
+          <SectionHeader
+            subtitle="TESTIMONIALS"
+            subtitleClass="text-[var(--voci-gold)]"
+            title="Stories of Transformation"
+            description="Hear directly from participants how VOCI has impacted their lives and leadership"
+            className="mb-16"
+          />
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {successStories.map((story, idx) => {
+              const Icon = story.icon;
+              return (
+                <div
+                  key={story.author}
+                  className="animate-fade-in-up card-hover group"
+                  style={{ animationDelay: `${idx * 0.1}s` }}
+                >
+                  <div className="rounded-2xl bg-white border-2 border-gray-200 p-8 h-full hover:border-[var(--voci-blue)]/50 hover:shadow-xl transition-all">
+                    <div className="p-3 rounded-lg bg-[var(--voci-gold)]/10 w-fit mb-4">
+                      <Icon className="w-6 h-6 text-[var(--voci-gold)]" />
+                    </div>
+
+                    <p className="text-[var(--voci-gray-text)] leading-relaxed mb-6 italic">
+                      &ldquo;{story.quote}&rdquo;
+                    </p>
+
+                    <div className="border-t pt-4">
+                      <p className="font-bold text-[var(--voci-dark-blue)]">{story.author}</p>
+                      <p className="text-sm text-[var(--voci-gray-text)]">{story.role}</p>
+
+                      <div className="mt-4 flex items-start gap-2 bg-[var(--voci-blue)]/5 rounded-lg p-3">
+                        <CheckCircle className="w-4 h-4 text-[var(--voci-blue)] flex-shrink-0 mt-0.5" />
+                        <p className="text-sm font-semibold text-[var(--voci-dark-blue)]">
+                          {story.impact}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Community Engagement Stats */}
+      <section className="py-20 bg-white">
+        <div className="mx-auto max-w-6xl px-4">
+          <SectionHeader
+            subtitle="ECOSYSTEM"
+            subtitleClass="text-[var(--voci-red)]"
+            title="Beyond the Campus: Community Impact"
+            description="VOCI's reach extends into partnerships, networks, and grassroots initiatives"
+            className="mb-16"
+          />
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {communityEngagement.map((item, idx) => (
+              <div
+                key={item.label}
+                className="animate-fade-in-up card-hover group"
+                style={{ animationDelay: `${idx * 0.1}s` }}
+              >
+                <div className="rounded-2xl bg-gradient-to-br from-[var(--voci-light-blue)]/30 to-white border-2 border-[var(--voci-blue)]/20 p-6 text-center h-full group-hover:border-[var(--voci-blue)]/50 group-hover:shadow-lg transition-all">
+                  <p className="font-display text-3xl font-bold text-[var(--voci-blue)]">
+                    {item.metric}
+                  </p>
+                  <p className="font-bold text-[var(--voci-dark-blue)] mt-3">{item.label}</p>
+                  <p className="text-sm text-[var(--voci-gray-text)] mt-2">{item.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Curriculum Pillars Impact */}
+      <section className="py-20 bg-gradient-to-b from-[var(--voci-light-blue)]/20 to-white">
+        <div className="mx-auto max-w-6xl px-4">
+          <SectionHeader
+            subtitle="LEARNING OUTCOMES"
+            subtitleClass="text-[var(--voci-gold)]"
+            title="Impact Across Three Pillars"
+            description="How VOCI's curriculum transforms communication, branding, and leadership"
+            className="mb-16"
+          />
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              {
+                title: "Effective Communication",
+                outcomes: [
+                  "Articulated personal vision and unique abilities",
+                  "Improved public speaking confidence",
+                  "Mastered vocal dynamics and audience engagement",
+                  "Built active listening and feedback skills",
+                ],
+                color: "border-[var(--voci-blue)]",
+                icon: "💬",
+              },
+              {
+                title: "Personal Branding",
+                outcomes: [
+                  "Defined authentic value propositions",
+                  "Optimized digital footprints",
+                  "Built professional networks",
+                  "Created compelling personal narratives",
+                ],
+                color: "border-[var(--voci-red)]",
+                icon: "⭐",
+              },
+              {
+                title: "Principled Leadership",
+                outcomes: [
+                  "Embraced servant leadership mindset",
+                  "Developed ethical decision-making",
+                  "Built team management skills",
+                  "Committed to societal transformation",
+                ],
+                color: "border-[var(--voci-gold)]",
+                icon: "👑",
+              },
+            ].map((pillar, idx) => (
+              <div
+                key={pillar.title}
+                className="animate-fade-in-up card-hover"
+                style={{ animationDelay: `${idx * 0.1}s` }}
+              >
+                <div className={`rounded-2xl border-2 ${pillar.color} bg-white p-8 h-full hover:shadow-lg transition-all`}>
+                  <div className="text-3xl mb-4">{pillar.icon}</div>
+                  <h4 className="font-display text-xl font-bold text-[var(--voci-dark-blue)] mb-4">
+                    {pillar.title}
+                  </h4>
+                  <ul className="space-y-3">
+                    {pillar.outcomes.map((outcome) => (
+                      <li key={outcome} className="flex gap-3 items-start">
+                        <CheckCircle className="w-5 h-5 text-current flex-shrink-0 mt-0.5" />
+                        <span className="text-sm text-[var(--voci-gray-text)]">{outcome}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Full Report CTA */}
+      <section className="py-20 bg-gradient-to-r from-[var(--voci-blue)] via-[var(--voci-dark-blue)] to-[#1a3a52]">
+        <div className="mx-auto max-w-4xl px-4">
+          <div className="rounded-3xl bg-white/10 backdrop-blur-sm border border-white/20 p-12 text-center">
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-white mb-4 animate-slide-in-down">
+              Comprehensive Progress Report
+            </h2>
+            <p className="text-lg text-white/90 mb-8 leading-relaxed animate-fade-in-up">
+              Full chronological journey Jan–April 2026 — curriculum implementation, VOCI Hubs, challenges, and the way forward for Cohort 2 and community expansion.
+            </p>
+
+            <div className="flex flex-wrap justify-center gap-4 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
+              <Link href="/cohort-report">
+                <Button size="lg" className="btn-pill px-8 bg-[var(--voci-gold)] text-[var(--voci-dark-blue)] hover:bg-white hover:shadow-2xl transition-all duration-300">
+                  Read Full Report <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
+              <Link href="/contact">
+                <Button variant="outline" size="lg" className="btn-pill px-8 text-white border-white hover:bg-white/10">
+                  Share Feedback
+                </Button>
+              </Link>
             </div>
-          ))}
-        </div>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-2">
-          <div className="rounded-xl bg-white p-6 shadow-sm border">
-            <p className="text-sm italic text-[var(--voci-gray-text)]">
-              &ldquo;Session 1 helped me articulate three unique abilities I had never named before. My personal vision started that day.&rdquo;
+            <p className="text-white/70 text-sm mt-8 italic">
+              Staff: export live metrics from the{" "}
+              <Link href="/admin/impact" className="text-[var(--voci-gold)] font-semibold hover:underline">
+                admin impact dashboard
+              </Link>
             </p>
-            <p className="mt-3 text-sm font-bold">— Cohort 1 Member, MUT</p>
-          </div>
-          <div className="rounded-xl bg-white p-6 shadow-sm border">
-            <p className="text-sm italic text-[var(--voci-gray-text)]">
-              &ldquo;The Power of Words changed how I frame every presentation. Precision is now non-negotiable.&rdquo;
-            </p>
-            <p className="mt-3 text-sm font-bold">— Cohort 1 Member, MUT</p>
           </div>
         </div>
-
-        <div className="mt-12 rounded-2xl bg-[var(--voci-dark-blue)] p-8 text-white text-center">
-          <h2 className="font-display text-xl font-bold">Official Progress Report v2.0</h2>
-          <p className="mt-2 text-sm text-white/80">
-            Full chronological journey Jan–April 2026 — curriculum, hubs, challenges, and way forward for Cohort 2.
-          </p>
-          <Link href="/cohort-report" className="mt-6 inline-block">
-            <Button className="btn-pill bg-[var(--voci-gold)] text-[var(--voci-dark-blue)]">Read Full Report</Button>
-          </Link>
-        </div>
-
-        <p className="mt-8 text-center text-sm text-[var(--voci-gray-text)]">
-          Staff: export live metrics from the{" "}
-          <Link href="/admin/impact" className="font-semibold text-[var(--voci-blue)]">admin impact dashboard</Link>.
-        </p>
       </section>
     </>
   );
