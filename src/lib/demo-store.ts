@@ -3,6 +3,7 @@ import type {
   Assignment,
   Cohort,
   Hub,
+  HubComment,
   HubPost,
   PartnerInquiry,
   Profile,
@@ -75,6 +76,8 @@ export const demoStore = {
     { id: "h4", slug: "governance", name: "Governance & Policy", icon: "🏛️", description: "Policy and governance" },
   ] as Hub[],
   hubPosts: [] as HubPost[],
+  hubComments: [] as HubComment[],
+  hubReactions: [] as Array<{ post_id: string; user_id: string; reaction: string }>,
   partnerInquiries: [] as PartnerInquiry[],
   voiceAssessments: [
     {

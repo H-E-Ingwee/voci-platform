@@ -122,9 +122,19 @@ export interface HubPost {
   author_name?: string;
   title?: string;
   body: string;
+  image_url?: string;
   created_at: string;
   pinned?: boolean;
   status?: "active" | "hidden" | "flagged";
+}
+
+export interface HubComment {
+  id: string;
+  post_id: string;
+  author_id: string;
+  author_name?: string;
+  body: string;
+  created_at: string;
 }
 
 export interface PartnerInquiry {

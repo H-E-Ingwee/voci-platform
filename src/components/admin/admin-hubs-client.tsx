@@ -116,6 +116,9 @@ export function AdminHubsClient({
                 </div>
                 {p.title && <p className="mt-2 font-semibold">{p.title}</p>}
                 <p className="mt-1 line-clamp-3 text-sm text-[var(--voci-muted)]">{p.body}</p>
+                {p.image_url && (
+                  <p className="mt-1 text-xs text-[var(--voci-blue)]">📷 Includes photo</p>
+                )}
                 <p className="mt-2 text-xs text-[var(--voci-muted)]">
                   {p.author_name} · {formatDateTime(p.created_at)} · {p.commentCount} comments · {p.reactionCount} reactions
                 </p>

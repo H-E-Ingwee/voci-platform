@@ -15,6 +15,7 @@ import type {
   Session,
   Submission,
   VoiceAssessment,
+  HubComment,
 } from "@/lib/types";
 
 const COHORT_ID = "b0000000-0000-4000-8000-000000000001";
@@ -167,26 +168,87 @@ export async function getHubs(): Promise<Hub[]> {
 
 export async function getHubPosts(hubId?: string, options?: { includeHidden?: boolean }): Promise<HubPost[]> {
   if (isDemoMode) {
-    if (hubId) return demoStore.hubPosts.filter((p) => p.hub_id === hubId);
-    return [...demoStore.hubPosts];
+    let posts = hubId ? demoStore.hubPosts.filter((p) => p.hub_id === hubId) : [...demoStore.hubPosts];
+    if (!options?.includeHidden) posts = posts.filter((p) => (p.status ?? "active") !== "hidden");
+    return posts.sort((a, b) => {
+      if (a.pinned && !b.pinned) return -1;
+      if (!a.pinned && b.pinned) return 1;
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    });
   }
   const supabase = await createClient();
   let q = supabase.from("hub_posts").select("*, profiles(full_name)").order("created_at", { ascending: false });
   if (hubId) q = q.eq("hub_id", hubId);
-  if (!options?.includeHidden) q = q.neq("status", "hidden");
   const { data, error } = await q;
   if (error) console.error("[portal] hub_posts:", error.message);
+  const posts = (data ?? [])
+    .map((row: Record<string, unknown>) => ({
+      id: String(row.id),
+      hub_id: String(row.hub_id),
+      author_id: String(row.author_id),
+      author_name: (row.profiles as { full_name?: string })?.full_name,
+      title: row.title ? String(row.title) : undefined,
+      body: String(row.body),
+      image_url: row.image_url ? String(row.image_url) : undefined,
+      created_at: String(row.created_at),
+      pinned: Boolean(row.pinned),
+      status: (row.status as HubPost["status"]) ?? "active",
+    }))
+    .filter((p) => options?.includeHidden || (p.status ?? "active") !== "hidden");
+  return posts.sort((a, b) => {
+    if (a.pinned && !b.pinned) return -1;
+    if (!a.pinned && b.pinned) return 1;
+    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+  });
+}
+
+export async function getHubPostComments(postIds: string[]) {
+  if (!postIds.length) return [] as HubComment[];
+  if (isDemoMode) {
+    return demoStore.hubComments
+      .filter((c) => postIds.includes(c.post_id))
+      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("hub_post_comments")
+    .select("*, profiles(full_name)")
+    .in("post_id", postIds)
+    .order("created_at", { ascending: true });
+  if (error) console.error("[portal] hub_post_comments:", error.message);
   return (data ?? []).map((row: Record<string, unknown>) => ({
     id: String(row.id),
-    hub_id: String(row.hub_id),
+    post_id: String(row.post_id),
     author_id: String(row.author_id),
     author_name: (row.profiles as { full_name?: string })?.full_name,
-    title: row.title ? String(row.title) : undefined,
     body: String(row.body),
     created_at: String(row.created_at),
-    pinned: Boolean(row.pinned),
-    status: (row.status as HubPost["status"]) ?? "active",
   }));
+}
+
+export async function getUserHubReactions(userId: string, postIds: string[]): Promise<Set<string>> {
+  if (!postIds.length) return new Set();
+  if (isDemoMode) {
+    return new Set(
+      demoStore.hubReactions.filter((r) => r.user_id === userId && postIds.includes(r.post_id)).map((r) => r.post_id)
+    );
+  }
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("hub_post_reactions")
+    .select("post_id")
+    .eq("user_id", userId)
+    .in("post_id", postIds);
+  return new Set((data ?? []).map((r) => String(r.post_id)));
+}
+
+export async function getHubActivityCounts(): Promise<Record<string, number>> {
+  const posts = await getHubPosts();
+  const counts: Record<string, number> = {};
+  for (const p of posts) {
+    counts[p.hub_id] = (counts[p.hub_id] ?? 0) + 1;
+  }
+  return counts;
 }
 
 export async function getAnnouncements() {
@@ -564,7 +626,17 @@ export async function getMember360(memberId: string) {
 export async function getHubPostEngagement(postIds: string[]) {
   if (!postIds.length) return { comments: new Map<string, number>(), reactions: new Map<string, number>() };
   if (isDemoMode) {
-    return { comments: new Map(), reactions: new Map() };
+    const commentCounts = new Map<string, number>();
+    const reactionCounts = new Map<string, number>();
+    for (const c of demoStore.hubComments) {
+      if (!postIds.includes(c.post_id)) continue;
+      commentCounts.set(c.post_id, (commentCounts.get(c.post_id) ?? 0) + 1);
+    }
+    for (const r of demoStore.hubReactions) {
+      if (!postIds.includes(r.post_id)) continue;
+      reactionCounts.set(r.post_id, (reactionCounts.get(r.post_id) ?? 0) + 1);
+    }
+    return { comments: commentCounts, reactions: reactionCounts };
   }
   const supabase = await createClient();
   const [{ data: comments }, { data: reactions }] = await Promise.all([
