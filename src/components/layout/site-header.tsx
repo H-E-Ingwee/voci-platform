@@ -15,6 +15,7 @@ const nav = [
   { href: "/programs", label: "Programs" },
   { href: "/events", label: "Events" },
   { href: "/impact", label: "Impact" },
+  { href: "/gallery", label: "Gallery" },
   { href: "/cohort-report", label: "Cohort 1" },
   { href: "/leadership", label: "Leadership" },
   { href: "/resources", label: "Resources" },

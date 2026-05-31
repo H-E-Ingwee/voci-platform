@@ -1,22 +1,85 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { submitApplicationAction } from "@/app/actions/applications";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { FormCard } from "@/components/ui/form-card";
+import { FormStepper } from "@/components/ui/form-stepper";
+import { FormField } from "@/components/ui/form-field";
+import { PageHero } from "@/components/marketing/page-hero";
+import { showToast } from "@/components/ui/toast";
 import { SPHERES } from "@/lib/types";
-import FormSection from "@/components/ui/form-section";
+import { cn } from "@/lib/utils";
+import { CheckCircle } from "lucide-react";
+
+const STEPS = ["Personal", "Goals", "Commitment"];
+
+function wordCount(text: string) {
+  return text.trim() ? text.trim().split(/\s+/).length : 0;
+}
 
 export default function ApplyPage() {
+  const [step, setStep] = useState(0);
   const [result, setResult] = useState<{ success?: boolean; ref?: string; error?: string } | null>(null);
   const [pending, setPending] = useState(false);
+  const [form, setForm] = useState({
+    full_name: "",
+    email: "",
+    phone: "",
+    occupation: "",
+    organisation: "",
+    location: "",
+    background: "",
+    why_voci: "",
+    skill_goal: "",
+    sphere: "",
+    availability: "",
+    referrer: "",
+    commitment: false,
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  function validateStep(s: number) {
+    const e: Record<string, string> = {};
+    if (s === 0) {
+      if (!form.full_name.trim()) e.full_name = "Required";
+      if (!form.email.trim()) e.email = "Required";
+      if (!form.phone.trim()) e.phone = "Required";
+    }
+    if (s === 1) {
+      if (!form.skill_goal.trim()) e.skill_goal = "Required";
+      if (!form.sphere) e.sphere = "Select a sphere";
+      if (wordCount(form.why_voci) > 100) e.why_voci = "Maximum 100 words";
+    }
+    if (s === 2 && !form.commitment) e.commitment = "You must confirm commitment";
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  }
+
+  function next() {
+    if (validateStep(step)) setStep((s) => Math.min(s + 1, STEPS.length - 1));
+  }
+
+  function back() {
+    setStep((s) => Math.max(s - 1, 0));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!validateStep(2)) return;
     setPending(true);
-    const fd = new FormData(e.currentTarget);
+    const fd = new FormData();
+    Object.entries(form).forEach(([k, v]) => fd.set(k, String(v)));
+    fd.set("commitment", form.commitment ? "on" : "");
     const res = await submitApplicationAction(fd);
+    if (res.success) {
+      showToast("Application submitted!", "success");
+    } else if (res.error) {
+      showToast(res.error, "error");
+    }
     setResult(res);
     setPending(false);
   }
@@ -24,80 +87,130 @@ export default function ApplyPage() {
   if (result?.success) {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center">
-        <h1 className="font-display text-3xl font-bold text-[var(--voci-success)]">Application received</h1>
-        <p className="mt-4">Reference: <strong>{result.ref}</strong></p>
-        <p className="mt-2 text-sm text-[var(--voci-navy)]/70">
+        <CheckCircle className="mx-auto text-[var(--voci-success)]" size={48} />
+        <h1 className="mt-4 font-display text-3xl font-bold text-[var(--voci-dark-blue)]">Application received</h1>
+        <p className="mt-4">Reference: <strong className="text-[var(--voci-blue)]">{result.ref}</strong></p>
+        <p className="mt-2 text-sm text-[var(--voci-muted)]">
           The Membership Review Committee will respond within 7 days.
         </p>
+        <Link href="/" className="mt-8 inline-block text-sm text-[var(--voci-blue)] hover:underline">
+          Return home
+        </Link>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-12">
-      <h1 className="font-display text-4xl font-bold">Member Application</h1>
-      <p className="mt-2 text-sm text-[var(--voci-navy)]/70">Cohort 1 — Murang&apos;a University of Technology · 2026</p>
+    <>
+      <PageHero title="Member Application" subtitle="Cohort 1 — Murang'a University of Technology · 2026" />
+      <div className="mx-auto max-w-2xl px-4 py-12">
+        <FormCard>
+          <FormStepper steps={STEPS} current={step} />
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {step === 0 && (
+              <div className="space-y-4">
+                <FormField label="Full name" required error={errors.full_name}>
+                  <Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} placeholder="Your full name" />
+                </FormField>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <FormField label="Email" required error={errors.email}>
+                    <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@email.com" />
+                  </FormField>
+                  <FormField label="Phone" required error={errors.phone}>
+                    <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+254..." />
+                  </FormField>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <FormField label="Occupation">
+                    <Input value={form.occupation} onChange={(e) => setForm({ ...form, occupation: e.target.value })} placeholder="Student, Teacher..." />
+                  </FormField>
+                  <FormField label="Organisation">
+                    <Input value={form.organisation} onChange={(e) => setForm({ ...form, organisation: e.target.value })} placeholder="Institution / workplace" />
+                  </FormField>
+                </div>
+                <FormField label="Location">
+                  <Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="City / county" />
+                </FormField>
+              </div>
+            )}
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-8 rounded-[2rem] bg-white p-8 shadow-lg">
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="space-y-5">
-            <FormSection title="Tell us about you" subtitle="Basic contact and occupation details" />
-            <Input name="full_name" placeholder="Full name *" required />
-            <Input name="email" type="email" placeholder="Email *" required />
-            <Input name="phone" placeholder="Phone (e.g. +254...) *" required />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Input name="occupation" placeholder="Occupation (e.g. Student, Teacher, Entrepreneur)" />
-              <Input name="organisation" placeholder="Organisation / Institution" />
+            {step === 1 && (
+              <div className="space-y-4">
+                <FormField label="Short bio" hint="One paragraph about yourself">
+                  <Textarea rows={3} value={form.background} onChange={(e) => setForm({ ...form, background: e.target.value })} />
+                </FormField>
+                <FormField label="Why VOCI?" error={errors.why_voci} hint={`${wordCount(form.why_voci)}/100 words`}>
+                  <Textarea rows={4} value={form.why_voci} onChange={(e) => setForm({ ...form, why_voci: e.target.value })} />
+                </FormField>
+                <FormField label="One skill to develop" required error={errors.skill_goal}>
+                  <Input value={form.skill_goal} onChange={(e) => setForm({ ...form, skill_goal: e.target.value })} placeholder="e.g. Public speaking" />
+                </FormField>
+                <FormField label="Sphere of influence" required error={errors.sphere}>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {SPHERES.map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => setForm({ ...form, sphere: s })}
+                        className={cn(
+                          "rounded-xl border px-4 py-3 text-left text-sm font-semibold transition",
+                          form.sphere === s
+                            ? "border-[var(--voci-blue)] bg-[var(--voci-blue)]/10 text-[var(--voci-blue)]"
+                            : "border-[var(--voci-border)] hover:border-[var(--voci-blue)]/40"
+                        )}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                </FormField>
+              </div>
+            )}
+
+            {step === 2 && (
+              <div className="space-y-4">
+                <FormField label="Availability">
+                  <Input value={form.availability} onChange={(e) => setForm({ ...form, availability: e.target.value })} placeholder="Weekdays, Evenings, Weekends" />
+                </FormField>
+                <FormField label="How did you hear about VOCI?">
+                  <Input value={form.referrer} onChange={(e) => setForm({ ...form, referrer: e.target.value })} />
+                </FormField>
+                <label className={cn(
+                  "flex items-start gap-3 rounded-2xl border p-4 text-sm",
+                  errors.commitment ? "border-red-300 bg-red-50" : "border-[var(--voci-border)] bg-[var(--voci-light-blue)]/50"
+                )}>
+                  <input
+                    type="checkbox"
+                    checked={form.commitment}
+                    onChange={(e) => setForm({ ...form, commitment: e.target.checked })}
+                    className="mt-1 h-5 w-5 rounded"
+                  />
+                  <span>I commit to active participation and confirm this information is accurate.</span>
+                </label>
+              </div>
+            )}
+
+            {result?.error && <p className="text-sm text-[var(--voci-red)]">{result.error}</p>}
+
+            <div className="flex gap-3 pt-2">
+              {step > 0 && (
+                <Button type="button" variant="outline" onClick={back} className="flex-1">
+                  Back
+                </Button>
+              )}
+              {step < STEPS.length - 1 ? (
+                <Button type="button" onClick={next} className="flex-1">
+                  Continue
+                </Button>
+              ) : (
+                <Button type="submit" disabled={pending} className="flex-1">
+                  {pending ? "Submitting…" : "Submit application"}
+                </Button>
+              )}
             </div>
-            <Input name="location" placeholder="Location (city / county)" />
-          </div>
-
-          <div className="space-y-5">
-            <FormSection title="Your background & goals" subtitle="Share a short bio and your objectives with VOCI" />
-            <div>
-              <label className="text-sm font-medium">Short bio (one paragraph)</label>
-              <Textarea name="background" rows={3} className="mt-1" />
-            </div>
-            <div>
-              <label className="text-sm font-medium">Why VOCI? (max 100 words)</label>
-              <Textarea name="why_voci" rows={4} className="mt-1" />
-            </div>
-            <Input name="skill_goal" placeholder="One skill to develop (e.g. Public speaking)" required />
-            <div>
-              <label className="text-sm font-medium">Sphere of influence</label>
-              <select name="sphere" className="mt-1 w-full rounded-2xl border border-[var(--voci-navy)]/10 bg-white px-4 py-3 text-[var(--voci-navy)]">
-                <option value="">Select sphere</option>
-                {SPHERES.map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="text-sm font-medium">Availability</label>
-            <Input name="availability" placeholder="Weekdays, Evenings, Weekends" />
-          </div>
-          <div>
-            <label className="text-sm font-medium">Referral source</label>
-            <Input name="referrer" placeholder="How did you hear about VOCI?" />
-          </div>
-        </div>
-
-        <label className="flex items-start gap-3 rounded-3xl border border-[var(--voci-navy)]/10 bg-[var(--voci-blue)]/5 p-4 text-sm text-[var(--voci-navy)]">
-          <input type="checkbox" name="commitment" required className="mt-1 h-5 w-5 rounded-lg border border-[var(--voci-navy)]/20 bg-white" />
-          <span>
-            I commit to active participation and confirm this information is accurate.
-          </span>
-        </label>
-
-        {result?.error && <p className="text-sm text-[var(--voci-red)]">{result.error}</p>}
-        <Button type="submit" disabled={pending} className="w-full rounded-[1.5rem]">
-          {pending ? "Submitting…" : "Submit application"}
-        </Button>
-      </form>
-    </div>
+          </form>
+        </FormCard>
+      </div>
+    </>
   );
 }

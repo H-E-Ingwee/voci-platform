@@ -1,103 +1,98 @@
 import { getCurrentProfile } from "@/lib/auth";
 import { demoStore } from "@/lib/demo-store";
+import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
+import { ProgressRing } from "@/components/ui/progress-ring";
+import { Badge } from "@/components/ui/badge";
 import { VOICE_LEVEL_NAMES } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 
-const criteria = [
-  "Session Attendance",
-  "Assignment Completion",
-  "Self-Awareness",
-  "Communication Confidence",
-  "Personal Brand Development",
-  "Peer Group Engagement",
-  "Leadership Initiative",
-  "Community Impact",
+const levels = [
+  { level: 1, name: "Seed", min: 0 },
+  { level: 2, name: "Sprout", min: 15 },
+  { level: 3, name: "Voice", min: 22 },
+  { level: 4, name: "Influence", min: 29 },
+  { level: 5, name: "Catalyst", min: 36 },
 ];
+
+const criteria = [
+  { key: "session_attendance", label: "Session Attendance" },
+  { key: "assignment_completion", label: "Assignment Completion" },
+  { key: "self_awareness", label: "Self-Awareness" },
+  { key: "communication_confidence", label: "Communication Confidence" },
+  { key: "personal_brand", label: "Personal Brand Development" },
+  { key: "peer_engagement", label: "Peer Group Engagement" },
+  { key: "leadership_initiative", label: "Leadership Initiative" },
+  { key: "community_impact", label: "Community Impact" },
+] as const;
 
 export default async function GrowthPage() {
   const profile = await getCurrentProfile();
   const assessment = demoStore.voiceAssessments.find((a) => a.user_id === profile?.id);
-  const scoreThresholds = [0, 15, 22, 29, 36, 41];
-  const currentThreshold = assessment ? scoreThresholds[assessment.voice_level - 1] : 0;
-  const nextThreshold = assessment ? scoreThresholds[assessment.voice_level] ?? 40 : 40;
-  const progressPercent = assessment
-    ? Math.round(((assessment.total_score - currentThreshold) / (nextThreshold - currentThreshold)) * 100)
-    : 0;
 
   return (
     <div>
-      <div className="rounded-[2rem] bg-[var(--voci-blue)]/5 p-8 shadow-lg">
-        <h1 className="font-display text-4xl font-bold text-[var(--voci-dark-blue)]">My Growth</h1>
-        <p className="mt-2 max-w-2xl text-sm text-[var(--voci-navy)]/75">
-          VOCI Voice Levels™ — your confidential development map for confidence, impact, and stage presence.
-        </p>
-      </div>
+      <PageHeader
+        title="My Growth"
+        description="VOCI Voice Levels™ — confidential development map for confidence, impact, and stage presence."
+      />
 
       {!assessment ? (
-        <Card className="mt-8 rounded-3xl border border-[var(--voci-gold)]/20 bg-white/95 p-6 shadow-sm">
+        <Card className="rounded-2xl p-8 text-center">
           <p className="text-lg font-semibold">Growth assessment pending</p>
-          <p className="mt-3 text-sm text-[var(--voci-navy)]/75">
+          <p className="mt-2 text-sm text-[var(--voci-muted)]">
             Your assigned coach will complete the first evaluation after your initial session cycle.
           </p>
         </Card>
       ) : (
         <>
-          <Card className="mt-8 rounded-[2rem] border border-[var(--voci-gold)]/20 bg-white/95 p-8 shadow-sm">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-              <div>
-                <p className="text-sm uppercase tracking-[0.24em] text-[var(--voci-gold)]">Current level</p>
-                <p className="mt-3 text-4xl font-bold text-[var(--voci-gold)]">
-                  Level {assessment.voice_level}
-                </p>
-                <p className="text-lg font-semibold text-[var(--voci-dark-blue)]">
-                  {VOICE_LEVEL_NAMES[assessment.voice_level]}
-                </p>
-              </div>
-              <div className="rounded-3xl bg-[var(--voci-blue)]/5 px-5 py-4 text-sm text-[var(--voci-dark-blue)]">
-                <p className="font-semibold">Total score</p>
-                <p className="mt-2 text-3xl font-bold">{assessment.total_score} / 40</p>
-                {assessment.next_assessment_date && (
-                  <p className="mt-2 text-sm text-[var(--voci-navy)]/70">Next assessment: {formatDate(assessment.next_assessment_date)}</p>
-                )}
-              </div>
-            </div>
-
-            <div className="mt-8 rounded-3xl bg-[var(--voci-navy)]/5 p-5">
-              <div className="flex items-center justify-between text-sm text-[var(--voci-navy)]/80">
-                <span>Progress toward next level</span>
-                <span>{progressPercent}%</span>
-              </div>
-              <div className="mt-3 h-3 overflow-hidden rounded-full bg-white">
-                <div className="h-full rounded-full bg-[var(--voci-gold)]" style={{ width: `${progressPercent}%` }} />
-              </div>
-              <p className="mt-3 text-sm text-[var(--voci-navy)]/70">
-                You are {assessment.total_score}/{nextThreshold} points toward Level {Math.min(assessment.voice_level + 1, 5)}.
+          <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">
+            <Card className="flex flex-col items-center p-8">
+              <ProgressRing value={assessment.total_score} max={40} size={120} stroke={8} />
+              <p className="mt-4 font-display text-2xl font-bold text-[var(--voci-gold)]">
+                Level {assessment.voice_level}
               </p>
-            </div>
-          </Card>
+              <p className="text-lg font-semibold">{VOICE_LEVEL_NAMES[assessment.voice_level]}</p>
+              {assessment.next_assessment_date && (
+                <p className="mt-2 text-sm text-[var(--voci-muted)]">
+                  Next assessment: {formatDate(assessment.next_assessment_date)}
+                </p>
+              )}
+            </Card>
+
+            <Card className="p-6">
+              <p className="text-sm font-bold uppercase text-[var(--voci-gold)]">Voice Levels ladder</p>
+              <div className="mt-4 space-y-2">
+                {levels.map((l) => (
+                  <div
+                    key={l.level}
+                    className={`flex items-center gap-3 rounded-xl px-4 py-3 ${
+                      assessment.voice_level === l.level
+                        ? "bg-[var(--voci-gold)]/15 border border-[var(--voci-gold)]/40"
+                        : "bg-[var(--voci-light-blue)]/50"
+                    }`}
+                  >
+                    <span className="font-display text-lg font-bold text-[var(--voci-dark-blue)]">L{l.level}</span>
+                    <span className="flex-1 font-semibold">{l.name}</span>
+                    {assessment.voice_level === l.level && <Badge variant="gold">Current</Badge>}
+                    {assessment.voice_level > l.level && <Badge variant="success">Achieved</Badge>}
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </div>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {criteria.map((label, i) => {
-              const keys = [
-                "session_attendance",
-                "assignment_completion",
-                "self_awareness",
-                "communication_confidence",
-                "personal_brand",
-                "peer_engagement",
-                "leadership_initiative",
-                "community_impact",
-              ] as const;
-              const score = assessment[keys[i]];
+            {criteria.map(({ key, label }) => {
+              const score = assessment[key];
               return (
-                <Card key={label} className="rounded-3xl bg-white/95 p-5 shadow-sm">
-                  <p className="text-sm font-medium text-[var(--voci-dark-blue)]">{label}</p>
-                  <div className="mt-4 flex items-center gap-2">
-                    <div className="flex-1 overflow-hidden rounded-full bg-[var(--voci-navy)]/10">
-                      <div className="h-2 rounded-full bg-[var(--voci-gold)]" style={{ width: `${(score / 5) * 100}%` }} />
+                <Card key={key} className="p-5">
+                  <p className="text-sm font-medium">{label}</p>
+                  <div className="mt-3 flex items-center gap-2">
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--voci-light-blue)]">
+                      <div className="h-full rounded-full bg-[var(--voci-gold)]" style={{ width: `${(score / 5) * 100}%` }} />
                     </div>
-                    <span className="text-sm font-semibold text-[var(--voci-dark-blue)]">{score}/5</span>
+                    <span className="text-sm font-bold">{score}/5</span>
                   </div>
                 </Card>
               );
@@ -106,18 +101,28 @@ export default async function GrowthPage() {
 
           <div className="mt-6 grid gap-4 lg:grid-cols-2">
             {assessment.narrative && (
-              <Card className="rounded-3xl bg-white/95 p-6 shadow-sm">
-                <p className="text-sm font-semibold uppercase tracking-[0.15em] text-[var(--voci-gold)]">Coach narrative</p>
-                <p className="mt-3 text-sm text-[var(--voci-navy)]/80">{assessment.narrative}</p>
+              <Card className="p-6">
+                <p className="text-xs font-bold uppercase text-[var(--voci-gold)]">Coach narrative</p>
+                <p className="mt-3 text-sm text-[var(--voci-muted)]">{assessment.narrative}</p>
               </Card>
             )}
             {assessment.next_steps && (
-              <Card className="rounded-3xl bg-white/95 p-6 shadow-sm">
-                <p className="text-sm font-semibold uppercase tracking-[0.15em] text-[var(--voci-gold)]">Recommended next steps</p>
-                <p className="mt-3 text-sm text-[var(--voci-navy)]/80 whitespace-pre-wrap">{assessment.next_steps}</p>
+              <Card className="p-6">
+                <p className="text-xs font-bold uppercase text-[var(--voci-gold)]">Recommended next steps</p>
+                <p className="mt-3 whitespace-pre-wrap text-sm text-[var(--voci-muted)]">{assessment.next_steps}</p>
               </Card>
             )}
           </div>
+
+          <Card className="mt-6 p-6">
+            <p className="text-xs font-bold uppercase text-[var(--voci-blue)]">Assessment history</p>
+            <div className="mt-4 border-l-2 border-[var(--voci-border)] pl-4">
+              <p className="text-sm font-semibold">{formatDate(assessment.created_at)}</p>
+              <p className="text-sm text-[var(--voci-muted)]">
+                Level {assessment.voice_level} — {assessment.total_score}/40 points
+              </p>
+            </div>
+          </Card>
         </>
       )}
     </div>

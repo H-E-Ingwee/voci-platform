@@ -5,6 +5,7 @@ import { submitAssignmentAction } from "@/app/actions/submissions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { showToast } from "@/components/ui/toast";
 import type { Submission } from "@/lib/types";
 
 export function AssignmentSubmitForm({
@@ -23,7 +24,13 @@ export function AssignmentSubmitForm({
     fd.set("assignment_id", assignmentId);
     start(async () => {
       const res = await submitAssignmentAction(fd);
-      setMsg(res.success ? "Submitted!" : res.error ?? "Error");
+      if (res.success) {
+        showToast("Assignment submitted!", "success");
+        setMsg("Submitted!");
+      } else {
+        showToast(res.error ?? "Error", "error");
+        setMsg(res.error ?? "Error");
+      }
     });
   }
 

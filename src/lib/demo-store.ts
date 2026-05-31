@@ -12,6 +12,7 @@ import type {
 } from "./types";
 import { scoreToVoiceLevel } from "./types";
 import { generateRef } from "./utils";
+import { GALLERY_ITEMS, type GalleryItem } from "./content/gallery-data";
 
 const COHORT_ID = "b0000000-0000-4000-8000-000000000001";
 
@@ -74,7 +75,29 @@ export const demoStore = {
   ] as Hub[],
   hubPosts: [] as HubPost[],
   partnerInquiries: [] as PartnerInquiry[],
-  voiceAssessments: [] as VoiceAssessment[],
+  voiceAssessments: [
+    {
+      id: "va1",
+      user_id: memberId,
+      cohort_id: COHORT_ID,
+      assessor_id: founderId,
+      session_attendance: 4,
+      assignment_completion: 3,
+      self_awareness: 4,
+      communication_confidence: 3,
+      personal_brand: 3,
+      peer_engagement: 4,
+      leadership_initiative: 3,
+      community_impact: 2,
+      total_score: 26,
+      voice_level: 3,
+      narrative: "Strong engagement in sessions with growing confidence in communication.",
+      next_steps: "Focus on personal branding and community impact projects.",
+      next_assessment_date: "2026-03-15",
+      created_at: "2026-02-01T00:00:00Z",
+    },
+  ] as VoiceAssessment[],
+  galleryItems: [...GALLERY_ITEMS] as GalleryItem[],
   attendance: new Map<string, Set<string>>(),
   announcements: [
     {
@@ -168,4 +191,15 @@ export function createVoiceAssessment(
   };
   demoStore.voiceAssessments.unshift(row);
   return row;
+}
+
+export function upsertGalleryItem(item: GalleryItem) {
+  const idx = demoStore.galleryItems.findIndex((g) => g.id === item.id);
+  if (idx >= 0) demoStore.galleryItems[idx] = item;
+  else demoStore.galleryItems.unshift(item);
+  return item;
+}
+
+export function deleteGalleryItem(id: string) {
+  demoStore.galleryItems = demoStore.galleryItems.filter((g) => g.id !== id);
 }

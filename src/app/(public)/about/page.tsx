@@ -5,6 +5,7 @@ import { INITIATIVES } from "@/lib/content/programs-detail";
 import { SITE } from "@/lib/constants";
 import { SPHERES } from "@/lib/types";
 import { Button } from "@/components/ui/button";
+import { PartnersMarquee } from "@/components/marketing/partners-marquee";
 import {
   Network,
   Lightbulb,
@@ -549,6 +550,8 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      <PartnersMarquee title="OUR PARTNERS" />
 
       {/* CTA Section */}
       <section className="py-20 bg-gradient-to-r from-[var(--voci-dark-blue)] to-[#1a3a52]">

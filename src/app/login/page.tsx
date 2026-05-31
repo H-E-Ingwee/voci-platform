@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { LoginForm } from "@/components/auth/login-form";
-import { SiteHeader } from "@/components/layout/site-header";
-import { DEMO_USERS } from "@/lib/constants";
 import { isDemoMode } from "@/lib/config";
+import { DEMO_USERS } from "@/lib/constants";
+import { BRAND } from "@/lib/content/brand";
+import Image from "next/image";
 
 export default async function LoginPage({
   searchParams,
@@ -12,27 +13,44 @@ export default async function LoginPage({
   const { next } = await searchParams;
 
   return (
-    <>
-      <SiteHeader />
-      <div className="mx-auto max-w-md flex-1 px-4 py-16">
-        <h1 className="font-display text-3xl font-bold text-center">Sign in</h1>
-        <p className="mt-2 text-center text-sm text-[var(--voci-navy)]/70">VOCI Member & Leader Portal</p>
-
-        <LoginForm next={next ?? "/portal"} />
-
+    <div className="flex min-h-screen">
+      {/* Brand panel */}
+      <div className="hidden w-1/2 flex-col justify-between bg-gradient-to-br from-[var(--voci-dark-blue)] to-[var(--voci-blue)] p-12 text-white lg:flex">
+        <div>
+          <Image src={BRAND.logo} alt="VOCI" width={56} height={56} className="rounded-full border-2 border-white/30" />
+          <h1 className="mt-8 font-display text-4xl font-bold">Find your voice. Lead with purpose.</h1>
+          <p className="mt-4 max-w-md text-white/80 leading-relaxed">
+            The VOCI Member Portal is your hub for sessions, assignments, growth tracking, and community — all in one place.
+          </p>
+        </div>
         {isDemoMode && (
-          <div className="mt-8 rounded-lg border border-[var(--voci-gold)]/40 bg-[var(--voci-cream)] p-4 text-sm">
-            <p className="font-semibold text-[var(--voci-navy)]">Demo accounts</p>
-            <p className="mt-2">Founder: {DEMO_USERS.founder.email}</p>
-            <p>Member: {DEMO_USERS.member.email}</p>
-            <p className="mt-1 text-[var(--voci-navy)]/60">Password: voci-demo-2026</p>
+          <div className="rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur">
+            <p className="font-semibold text-[var(--voci-gold)]">Demo credentials</p>
+            <p className="mt-3 text-sm text-white/90">Founder: {DEMO_USERS.founder.email}</p>
+            <p className="text-sm text-white/90">Member: {DEMO_USERS.member.email}</p>
+            <p className="mt-2 text-xs text-white/60">Password: voci-demo-2026</p>
           </div>
         )}
-
-        <p className="mt-6 text-center text-sm">
-          <Link href="/" className="text-[var(--voci-navy)] hover:underline">← Back to home</Link>
-        </p>
       </div>
-    </>
+
+      {/* Form panel */}
+      <div className="flex flex-1 flex-col items-center justify-center px-4 py-12">
+        <div className="w-full max-w-sm">
+          <h2 className="font-display text-3xl font-bold text-[var(--voci-dark-blue)]">Sign in</h2>
+          <p className="mt-2 text-sm text-[var(--voci-muted)]">VOCI Member & Leader Portal</p>
+          <LoginForm next={next ?? "/portal"} />
+
+          {isDemoMode && (
+            <div className="mt-6 rounded-2xl border border-[var(--voci-gold)]/30 bg-[var(--voci-light-blue)] p-4 text-sm lg:hidden">
+              <p className="font-semibold">Demo: founder@voci.demo / voci-demo-2026</p>
+            </div>
+          )}
+
+          <p className="mt-8 text-center text-sm">
+            <Link href="/" className="text-[var(--voci-blue)] hover:underline">← Back to home</Link>
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }

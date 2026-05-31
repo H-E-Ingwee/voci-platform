@@ -4,6 +4,9 @@ import { DynamicHero } from "@/components/marketing/dynamic-hero";
 import { SectionHeader } from "@/components/marketing/section-header";
 import { StatCounter } from "@/components/marketing/stat-counter";
 import { VideoFeature } from "@/components/marketing/video-feature";
+import { PartnersMarquee } from "@/components/marketing/partners-marquee";
+import { TestimonialCard } from "@/components/marketing/testimonial-card";
+import { GalleryTeaser } from "@/components/marketing/gallery-teaser";
 import { BRAND } from "@/lib/content/brand";
 import { COHORT_REPORT } from "@/lib/content/cohort-report";
 import { CURRICULUM_PILLARS } from "@/lib/content/programs-detail";
@@ -438,6 +441,57 @@ export default function HomePage() {
                 </div>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* Session Gallery Teaser */}
+      <section className="py-20 bg-white">
+        <div className="mx-auto max-w-6xl px-4">
+          <SectionHeader
+            subtitle="COHORT 1"
+            subtitleClass="text-[var(--voci-red)]"
+            title="Session Gallery"
+            className="mb-8"
+          />
+          <GalleryTeaser />
+        </div>
+      </section>
+
+      {/* Partners Marquee */}
+      <PartnersMarquee title="PARTNERSHIPS" />
+
+      {/* Testimonials */}
+      <section className="py-20 bg-[var(--voci-light-blue)]">
+        <div className="mx-auto max-w-6xl px-4">
+          <SectionHeader
+            subtitle="STORIES"
+            subtitleClass="text-[var(--voci-blue)]"
+            title="Voices Transformed"
+            className="mb-12"
+          />
+          <div className="grid gap-6 md:grid-cols-3">
+            <TestimonialCard
+              quote="VOCI gave me the confidence to speak in front of my peers and lead with purpose."
+              author="Cohort 1 Member"
+              role="MUT Student"
+              impact="From shy participant to session facilitator"
+              icon={<Heart className="w-6 h-6" />}
+            />
+            <TestimonialCard
+              quote="The communication training changed how I present myself — in class and in my community."
+              author="Emerging Leader"
+              role="Peer Group Alpha"
+              impact="Completed 31-day reading challenge"
+              icon={<Sparkles className="w-6 h-6" />}
+            />
+            <TestimonialCard
+              quote="Personal branding sessions helped me clarify my sphere of influence and build authentically."
+              author="Hub Member"
+              role="Creative & Innovation Hub"
+              impact="Launched personal brand project"
+              icon={<Target className="w-6 h-6" />}
+            />
           </div>
         </div>
       </section>

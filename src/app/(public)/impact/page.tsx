@@ -8,6 +8,7 @@ import { StatCounter } from "@/components/marketing/stat-counter";
 import { COHORT_REPORT } from "@/lib/content/cohort-report";
 import { BRAND } from "@/lib/content/brand";
 import { Button } from "@/components/ui/button";
+import { PartnersMarquee } from "@/components/marketing/partners-marquee";
 import {
   Users,
   Award,
@@ -347,6 +348,8 @@ export default function ImpactPage() {
           </div>
         </div>
       </section>
+
+      <PartnersMarquee title="COLLABORATORS" />
 
       {/* Full Report CTA */}
       <section className="py-20 bg-gradient-to-r from-[var(--voci-blue)] via-[var(--voci-dark-blue)] to-[#1a3a52]">

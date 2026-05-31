@@ -7,6 +7,14 @@
   --voci-dark-blue: #14213d;
   --voci-light-blue: #e6f2ff;
   --voci-gray-text: #5a6268;
+  --voci-success: #1b7a4e;
+  --voci-warning: #b45309;
+  --voci-surface: #ffffff;
+  --voci-border: rgba(20, 33, 61, 0.1);
+  --voci-muted: #5a6268;
+  /* Legacy aliases */
+  --voci-navy: var(--voci-dark-blue);
+  --voci-cream: var(--voci-light-blue);
   --background: #ffffff;
   --foreground: var(--voci-dark-blue);
   --font-display: var(--font-montserrat), system-ui, sans-serif;
@@ -327,7 +335,25 @@ h1, h2, h3, h4, h5, h6 {
   pointer-events: none;
 }
 
-/* Form section utilities */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+
+.animate-marquee-reverse {
+  animation: marquee 45s linear infinite reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-marquee-reverse {
+    animation: none;
+  }
+}
 .form-section-title {
   font-size: 1.125rem;
   font-weight: 700;
