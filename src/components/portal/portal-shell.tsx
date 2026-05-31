@@ -17,6 +17,7 @@ import {
   Menu,
   X,
   MoreHorizontal,
+  Contact,
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -36,6 +37,7 @@ const doLinks = [
   { href: "/portal/assignments", label: "Assignments", icon: ClipboardList },
   { href: "/portal/hubs", label: "Hubs", icon: Users },
   { href: "/portal/peer-groups", label: "Peer Groups", icon: UserCircle },
+  { href: "/portal/directory", label: "Directory", icon: Contact },
 ];
 
 const growLinks = [{ href: "/portal/growth", label: "My Growth", icon: TrendingUp }];
@@ -50,7 +52,14 @@ const mobileNav = [
   { href: "/portal/sessions", label: "Sessions", icon: Calendar },
   { href: "/portal/assignments", label: "Tasks", icon: ClipboardList },
   { href: "/portal/hubs", label: "Hubs", icon: Users },
-  { href: "/portal/profile", label: "More", icon: MoreHorizontal },
+  { href: "__more__", label: "More", icon: MoreHorizontal },
+];
+
+const moreSheetGroups = [
+  { title: "Learn", links: learnLinks },
+  { title: "Do", links: doLinks },
+  { title: "Grow", links: growLinks },
+  { title: "Account", links: accountLinks },
 ];
 
 function NavLink({
@@ -59,12 +68,14 @@ function NavLink({
   icon: Icon,
   pathname,
   onClick,
+  badge,
 }: {
   href: string;
   label: string;
   icon: React.ComponentType<{ size?: number; className?: string }>;
   pathname: string;
   onClick?: () => void;
+  badge?: number;
 }) {
   const active =
     href === "/portal"
@@ -83,7 +94,12 @@ function NavLink({
       )}
     >
       <Icon size={18} />
-      {label}
+      <span className="flex-1">{label}</span>
+      {badge != null && badge > 0 && (
+        <span className="rounded-full bg-[var(--voci-red)] px-2 py-0.5 text-[10px] font-bold text-white">
+          {badge > 9 ? "9+" : badge}
+        </span>
+      )}
     </Link>
   );
 }
@@ -93,17 +109,25 @@ function NavGroup({
   links,
   pathname,
   onNavigate,
+  unreadCount,
 }: {
   title: string;
   links: typeof learnLinks;
   pathname: string;
   onNavigate?: () => void;
+  unreadCount?: number;
 }) {
   return (
     <div className="space-y-1">
       <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-white/40">{title}</p>
       {links.map((l) => (
-        <NavLink key={l.href} {...l} pathname={pathname} onClick={onNavigate} />
+        <NavLink
+          key={l.href}
+          {...l}
+          pathname={pathname}
+          onClick={onNavigate}
+          badge={l.href === "/portal/notifications" ? unreadCount : undefined}
+        />
       ))}
     </div>
   );
@@ -112,18 +136,24 @@ function NavGroup({
 export function PortalShell({
   profile,
   cohortName,
+  unreadCount = 0,
   children,
 }: {
   profile: Profile;
   cohortName: string;
+  unreadCount?: number;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  const moreActive = ["/portal/profile", "/portal/notifications", "/portal/growth", "/portal/resources", "/portal/peer-groups", "/portal/directory"].some(
+    (p) => pathname === p || pathname.startsWith(`${p}/`)
+  );
 
   return (
     <div className="flex min-h-screen bg-[var(--voci-light-blue)]">
-      {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col bg-[var(--voci-dark-blue)] lg:flex">
         <div className="border-b border-white/10 p-4">
           <Link href="/portal" className="flex items-center gap-2">
@@ -138,7 +168,7 @@ export function PortalShell({
           <NavGroup title="Learn" links={learnLinks} pathname={pathname} />
           <NavGroup title="Do" links={doLinks} pathname={pathname} />
           <NavGroup title="Grow" links={growLinks} pathname={pathname} />
-          <NavGroup title="Account" links={accountLinks} pathname={pathname} />
+          <NavGroup title="Account" links={accountLinks} pathname={pathname} unreadCount={unreadCount} />
           {isStaff(profile.role) && (
             <NavGroup
               title="Staff"
@@ -158,14 +188,13 @@ export function PortalShell({
         </div>
       </aside>
 
-      {/* Mobile sidebar overlay */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/50" onClick={() => setSidebarOpen(false)} />
           <aside className="absolute left-0 top-0 flex h-full w-72 flex-col bg-[var(--voci-dark-blue)]">
             <div className="flex items-center justify-between border-b border-white/10 p-4">
               <span className="font-display font-bold text-white">Menu</span>
-              <button type="button" onClick={() => setSidebarOpen(false)} className="text-white">
+              <button type="button" onClick={() => setSidebarOpen(false)} className="text-white" aria-label="Close menu">
                 <X size={24} />
               </button>
             </div>
@@ -173,14 +202,59 @@ export function PortalShell({
               <NavGroup title="Learn" links={learnLinks} pathname={pathname} onNavigate={() => setSidebarOpen(false)} />
               <NavGroup title="Do" links={doLinks} pathname={pathname} onNavigate={() => setSidebarOpen(false)} />
               <NavGroup title="Grow" links={growLinks} pathname={pathname} onNavigate={() => setSidebarOpen(false)} />
-              <NavGroup title="Account" links={accountLinks} pathname={pathname} onNavigate={() => setSidebarOpen(false)} />
+              <NavGroup title="Account" links={accountLinks} pathname={pathname} onNavigate={() => setSidebarOpen(false)} unreadCount={unreadCount} />
             </nav>
           </aside>
         </div>
       )}
 
+      {moreOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setMoreOpen(false)} />
+          <div className="absolute bottom-0 left-0 right-0 max-h-[80vh] overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between">
+              <span className="font-display text-lg font-bold text-[var(--voci-dark-blue)]">More</span>
+              <button type="button" onClick={() => setMoreOpen(false)} aria-label="Close more menu">
+                <X size={24} />
+              </button>
+            </div>
+            {moreSheetGroups.map((group) => (
+              <div key={group.title} className="mb-6">
+                <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-[var(--voci-muted)]">{group.title}</p>
+                <div className="space-y-1">
+                  {group.links.map(({ href, label, icon: Icon }) => (
+                    <Link
+                      key={href}
+                      href={href}
+                      onClick={() => setMoreOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-[var(--voci-dark-blue)] hover:bg-[var(--voci-light-blue)]"
+                    >
+                      <Icon size={18} className="text-[var(--voci-blue)]" />
+                      {label}
+                      {href === "/portal/notifications" && unreadCount > 0 && (
+                        <span className="ml-auto rounded-full bg-[var(--voci-red)] px-2 py-0.5 text-[10px] font-bold text-white">
+                          {unreadCount}
+                        </span>
+                      )}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ))}
+            {isStaff(profile.role) && (
+              <Link
+                href="/admin"
+                onClick={() => setMoreOpen(false)}
+                className="flex items-center gap-3 rounded-xl bg-[var(--voci-dark-blue)] px-3 py-3 text-sm font-semibold text-white"
+              >
+                <Shield size={18} /> Admin console
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top bar */}
         <header className="sticky top-0 z-40 flex items-center justify-between gap-4 border-b border-[var(--voci-border)] bg-white px-4 py-3 shadow-sm">
           <div className="flex items-center gap-3">
             <button type="button" className="lg:hidden" onClick={() => setSidebarOpen(true)} aria-label="Open menu">
@@ -194,8 +268,14 @@ export function PortalShell({
             <Link
               href="/portal/notifications"
               className="relative rounded-lg p-2 text-[var(--voci-dark-blue)] hover:bg-[var(--voci-light-blue)]"
+              aria-label={unreadCount > 0 ? `${unreadCount} unread notifications` : "Notifications"}
             >
               <Bell size={20} />
+              {unreadCount > 0 && (
+                <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--voci-red)] px-1 text-[9px] font-bold text-white">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
             </Link>
             <Link href="/portal/profile" className="hidden items-center gap-2 rounded-lg px-3 py-1.5 hover:bg-[var(--voci-light-blue)] sm:flex">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--voci-blue)] text-xs font-bold text-white">
@@ -210,13 +290,32 @@ export function PortalShell({
           <div className="mx-auto max-w-6xl">{children}</div>
         </main>
 
-        {/* Mobile bottom nav */}
         <nav className="fixed bottom-0 left-0 right-0 z-40 flex border-t border-[var(--voci-border)] bg-white lg:hidden">
           {mobileNav.map(({ href, label, icon: Icon }) => {
-            const active =
-              href === "/portal"
+            const isMore = href === "__more__";
+            const active = isMore
+              ? moreActive
+              : href === "/portal"
                 ? pathname === "/portal"
                 : pathname === href || pathname.startsWith(`${href}/`);
+
+            if (isMore) {
+              return (
+                <button
+                  key={href}
+                  type="button"
+                  onClick={() => setMoreOpen(true)}
+                  className={cn(
+                    "flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold",
+                    active ? "text-[var(--voci-blue)]" : "text-[var(--voci-muted)]"
+                  )}
+                >
+                  <Icon size={20} />
+                  {label}
+                </button>
+              );
+            }
+
             return (
               <Link
                 key={href}

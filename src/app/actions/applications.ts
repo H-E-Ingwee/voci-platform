@@ -78,6 +78,8 @@ export async function reviewApplicationAction(formData: FormData) {
   const { data: app } = await admin.from("applications").select("*").eq("id", id).single();
   if (!app) return { error: "Application not found." };
 
+  const statusChanged = app.status !== status;
+
   const { error: updateError } = await admin
     .from("applications")
     .update({
@@ -89,7 +91,7 @@ export async function reviewApplicationAction(formData: FormData) {
     .eq("id", id);
   if (updateError) return { error: updateError.message };
 
-  if (status === "approved") {
+  if (statusChanged && status === "approved") {
     const { data: invite, error: inviteErr } = await admin.auth.admin.inviteUserByEmail(app.email, {
       data: { full_name: app.full_name, role: "member" },
     });
@@ -117,7 +119,9 @@ export async function reviewApplicationAction(formData: FormData) {
     }
   }
 
-  await sendApplicationDecision(app.email, app.full_name, status, app.ref_code);
+  if (statusChanged) {
+    await sendApplicationDecision(app.email, app.full_name, status, app.ref_code);
+  }
   await logAudit(profile.id, "review", "application", id, { status });
   revalidatePath("/admin/applications");
   return { success: true };

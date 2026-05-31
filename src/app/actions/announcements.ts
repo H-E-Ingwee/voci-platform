@@ -61,5 +61,6 @@ export async function markNotificationReadAction(announcementId: string) {
     announcement_id: announcementId,
   });
   revalidatePath("/portal/notifications");
+  revalidatePath("/portal");
   return { success: true };
 }

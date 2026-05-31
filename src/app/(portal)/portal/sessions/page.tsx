@@ -1,6 +1,7 @@
 import { getCurrentProfile } from "@/lib/auth";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import { SessionsTimeline } from "@/components/portal/sessions-timeline";
 import { getSessions, getAttendanceMap } from "@/lib/data/portal";
 
@@ -19,7 +20,14 @@ export default async function SessionsPage() {
         description="Cohort timeline — check in, track progress, and access session resources."
         action={<Badge variant={attendanceRate >= 90 ? "success" : attendanceRate >= 75 ? "gold" : "warning"}>{attendanceRate}% attendance</Badge>}
       />
-      <SessionsTimeline sessions={sorted} attendanceMap={attendanceMap} />
+      {sorted.length === 0 ? (
+        <EmptyState
+          title="No sessions yet"
+          description="Your cohort schedule will appear here when sessions are published."
+        />
+      ) : (
+        <SessionsTimeline sessions={sorted} attendanceMap={attendanceMap} />
+      )}
     </div>
   );
 }

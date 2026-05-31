@@ -52,7 +52,13 @@ export function ToastContainer() {
   }, []);
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none">
+    <div
+      className="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"
+      aria-live="polite"
+      aria-atomic="false"
+      role="region"
+      aria-label="Notifications"
+    >
       {toasts.map(toast => (
         <Toast key={toast.id} toast={toast} onClose={() => dismissToast(toast.id)} />
       ))}

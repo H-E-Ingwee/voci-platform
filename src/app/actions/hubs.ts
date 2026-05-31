@@ -39,6 +39,7 @@ export async function createHubPostAction(formData: FormData) {
   });
   if (error) return { error: error.message };
   revalidatePath("/portal/hubs");
+  revalidatePath("/admin/hubs");
   revalidatePath("/admin/impact");
   return { success: true };
 }

@@ -1,24 +1,34 @@
 "use client";
 
 import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { createHubPostAction } from "@/app/actions/hubs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { showToast } from "@/components/ui/toast";
 
 export function HubPostForm({ hubId }: { hubId: string }) {
   const [pending, start] = useTransition();
+  const router = useRouter();
 
   return (
     <form
       className="mt-6 space-y-4 rounded-[1.75rem] border border-[var(--voci-navy)]/10 bg-[var(--voci-light-blue)] p-5 shadow-sm"
       onSubmit={(e) => {
         e.preventDefault();
-        const fd = new FormData(e.currentTarget);
+        const form = e.currentTarget;
+        const fd = new FormData(form);
         fd.set("hub_id", hubId);
         start(async () => {
-          await createHubPostAction(fd);
-          e.currentTarget.reset();
+          const res = await createHubPostAction(fd);
+          if (res?.error) {
+            showToast(res.error, "error");
+            return;
+          }
+          showToast("Posted to hub", "success");
+          form.reset();
+          router.refresh();
         });
       }}
     >

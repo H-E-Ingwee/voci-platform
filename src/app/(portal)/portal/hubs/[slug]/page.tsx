@@ -1,44 +1,54 @@
 import { notFound } from "next/navigation";
-import { Card } from "@/components/ui/card";
-import { formatDateTime } from "@/lib/utils";
+import { getCurrentProfile } from "@/lib/auth";
 import { HubPostForm } from "@/components/portal/hub-post-form";
-import { getHubs, getHubPosts } from "@/lib/data/portal";
+import { HubPostCard } from "@/components/portal/hub-post-card";
+import { Panel } from "@/components/ui/panel";
+import { EmptyState } from "@/components/ui/empty-state";
+import { getHubs, getHubPosts, getHubPostEngagement } from "@/lib/data/portal";
+import { isStaff } from "@/lib/types";
 
 export default async function HubDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const profile = await getCurrentProfile();
   const hubs = await getHubs();
   const hub = hubs.find((h) => h.slug === slug);
   if (!hub) notFound();
 
   const posts = await getHubPosts(hub.id);
+  const engagement = await getHubPostEngagement(posts.map((p) => p.id));
 
   return (
     <div>
-      <div className="rounded-2xl bg-[var(--voci-blue)]/5 p-8 shadow-lg">
+      <Panel className="bg-[var(--voci-blue)]/5 p-8">
         <div className="flex items-center gap-4">
           <span className="text-5xl">{hub.icon}</span>
           <div>
-            <h1 className="font-display text-4xl font-bold">{hub.name}</h1>
+            <h1 className="font-display text-4xl font-bold text-[var(--voci-dark-blue)]">{hub.name}</h1>
             <p className="mt-2 text-sm text-[var(--voci-muted)]">{hub.description}</p>
           </div>
         </div>
-      </div>
+      </Panel>
 
-      <Card className="mt-8 p-6">
-        <h2 className="text-xl font-semibold">Share an update</h2>
+      <Panel className="mt-8">
+        <h2 className="text-xl font-semibold text-[var(--voci-dark-blue)]">Share an update</h2>
         <HubPostForm hubId={hub.id} />
-      </Card>
+      </Panel>
 
       <div className="mt-8 space-y-4">
         {posts.length === 0 ? (
-          <Card className="p-6"><p className="font-semibold">No posts yet</p></Card>
+          <EmptyState
+            title="No posts yet"
+            description="Be the first to share a reflection or resource in this hub."
+          />
         ) : (
           posts.map((p) => (
-            <Card key={p.id} className="p-6">
-              {p.title && <h3 className="font-semibold">{p.title}</h3>}
-              <p className="mt-2 whitespace-pre-wrap text-sm">{p.body}</p>
-              <p className="mt-4 text-xs text-[var(--voci-muted)]">{p.author_name} · {formatDateTime(p.created_at)}</p>
-            </Card>
+            <HubPostCard
+              key={p.id}
+              post={p}
+              commentCount={engagement.comments.get(p.id) ?? 0}
+              reactionCount={engagement.reactions.get(p.id) ?? 0}
+              canDelete={p.author_id === profile?.id || isStaff(profile?.role ?? "member")}
+            />
           ))
         )}
       </div>

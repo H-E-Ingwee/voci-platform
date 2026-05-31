@@ -306,6 +306,245 @@ export async function getNotificationReads(userId: string): Promise<string[]> {
   return (data ?? []).map((r) => String(r.announcement_id));
 }
 
+export async function getUnreadNotificationCount(userId: string): Promise<number> {
+  const [announcements, readIds] = await Promise.all([
+    getAnnouncements(),
+    getNotificationReads(userId),
+  ]);
+  return announcements.filter((a: { id: string }) => !readIds.includes(String(a.id))).length;
+}
+
+export interface CohortPeer {
+  id: string;
+  full_name: string;
+  sphere?: string;
+  avatar_url?: string;
+}
+
+export async function getCohortPeers(): Promise<CohortPeer[]> {
+  const profile = await getCurrentProfile();
+  if (!profile) return [];
+  if (isDemoMode) {
+    return [...demoStore.profiles.values()]
+      .filter((p) => p.role === "member" && p.id !== profile.id)
+      .map((p) => ({ id: p.id, full_name: p.full_name, sphere: p.sphere, avatar_url: p.avatar_url }));
+  }
+  const cohortId = await getMemberCohortId(profile.id);
+  if (!cohortId || !hasAdminClient()) return [];
+  const admin = createAdminClient();
+  const { data: memberships } = await admin
+    .from("memberships")
+    .select("user_id")
+    .eq("cohort_id", cohortId)
+    .eq("status", "active");
+  const userIds = (memberships ?? []).map((m) => String(m.user_id)).filter((id) => id !== profile.id);
+  if (!userIds.length) return [];
+  const { data: profiles } = await admin
+    .from("profiles")
+    .select("id, full_name, sphere, avatar_url")
+    .in("id", userIds)
+    .order("full_name");
+  return (profiles ?? []).map((p) => ({
+    id: String(p.id),
+    full_name: String(p.full_name),
+    sphere: p.sphere ? String(p.sphere) : undefined,
+    avatar_url: p.avatar_url ? String(p.avatar_url) : undefined,
+  }));
+}
+
+export interface PeerGroupWithMembers {
+  id: string;
+  name: string;
+  reading_challenge?: string;
+  leader_name?: string;
+  members: Array<{ id: string; full_name: string }>;
+}
+
+export async function getPeerGroups(): Promise<PeerGroupWithMembers[]> {
+  if (isDemoMode) {
+    const members = [...demoStore.profiles.values()].filter((p) => p.role === "member").slice(0, 4);
+    return [
+      {
+        id: "demo-group",
+        name: "Peer Group Alpha",
+        reading_challenge: "31-day reading challenge",
+        leader_name: "ELT Facilitator",
+        members: members.map((m) => ({ id: m.id, full_name: m.full_name })),
+      },
+    ];
+  }
+  const profile = await getCurrentProfile();
+  if (!profile) return [];
+  const cohortId = (await getMemberCohortId(profile.id)) ?? COHORT_ID;
+  const client = hasAdminClient() ? createAdminClient() : await createClient();
+  const { data: groups, error } = await client
+    .from("peer_groups")
+    .select("id, name, reading_challenge, leader_id")
+    .eq("cohort_id", cohortId);
+  if (error) {
+    console.error("[portal] peer_groups:", error.message);
+    return [];
+  }
+  if (!groups?.length) return [];
+
+  const leaderIds = [...new Set(groups.map((g) => g.leader_id).filter(Boolean))] as string[];
+  const leaderMap = new Map<string, string>();
+  if (leaderIds.length) {
+    const { data: leaders } = await client.from("profiles").select("id, full_name").in("id", leaderIds);
+    for (const l of leaders ?? []) leaderMap.set(String(l.id), String(l.full_name));
+  }
+
+  const groupIds = groups.map((g) => String(g.id));
+  const { data: memberRows } = await client
+    .from("peer_group_members")
+    .select("group_id, user_id")
+    .in("group_id", groupIds);
+
+  const userIds = [...new Set((memberRows ?? []).map((r) => String(r.user_id)))];
+  const profileMap = new Map<string, string>();
+  if (userIds.length) {
+    const { data: profiles } = await client.from("profiles").select("id, full_name").in("id", userIds);
+    for (const p of profiles ?? []) profileMap.set(String(p.id), String(p.full_name));
+  }
+
+  const membersByGroup = new Map<string, Array<{ id: string; full_name: string }>>();
+  for (const row of memberRows ?? []) {
+    const gid = String(row.group_id);
+    const list = membersByGroup.get(gid) ?? [];
+    list.push({
+      id: String(row.user_id),
+      full_name: profileMap.get(String(row.user_id)) ?? "Member",
+    });
+    membersByGroup.set(gid, list);
+  }
+
+  return groups.map((g) => ({
+    id: String(g.id),
+    name: String(g.name),
+    reading_challenge: g.reading_challenge ? String(g.reading_challenge) : undefined,
+    leader_name: g.leader_id ? leaderMap.get(String(g.leader_id)) : undefined,
+    members: membersByGroup.get(String(g.id)) ?? [],
+  }));
+}
+
+export interface ResourceItem {
+  id: string;
+  title: string;
+  description?: string;
+  pillar?: string;
+  resource_type: string;
+  url?: string;
+  file_path?: string;
+  session_id?: string;
+}
+
+export async function getResources(): Promise<ResourceItem[]> {
+  if (isDemoMode) {
+    return [
+      { id: "1", title: "Communication Pillar — Session 1 Recap", pillar: "Communication", resource_type: "Recap" },
+      { id: "2", title: "Personal Brand Worksheet", pillar: "Branding", resource_type: "Worksheet" },
+    ];
+  }
+  const cohort = await getActiveCohort();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("resources")
+    .select("*")
+    .eq("cohort_id", cohort.id)
+    .eq("published", true)
+    .order("created_at", { ascending: false });
+  if (!error && data?.length) {
+    return data.map((r) => ({
+      id: String(r.id),
+      title: String(r.title),
+      description: r.description ? String(r.description) : undefined,
+      pillar: r.pillar ? String(r.pillar) : undefined,
+      resource_type: String(r.resource_type),
+      url: r.url ? String(r.url) : undefined,
+      file_path: r.file_path ? String(r.file_path) : undefined,
+      session_id: r.session_id ? String(r.session_id) : undefined,
+    }));
+  }
+  const fallback = await scopedAdminRead<Record<string, unknown>>("resources", { column: "created_at", ascending: false });
+  return fallback.map((r) => ({
+    id: String(r.id),
+    title: String(r.title),
+    description: r.description ? String(r.description) : undefined,
+    pillar: r.pillar ? String(r.pillar) : undefined,
+    resource_type: String(r.resource_type ?? "Guide"),
+    url: r.url ? String(r.url) : undefined,
+    file_path: r.file_path ? String(r.file_path) : undefined,
+    session_id: r.session_id ? String(r.session_id) : undefined,
+  }));
+}
+
+export async function getMember360(memberId: string) {
+  const [memberList, sessions, submissions, assessments, hubPosts] = await Promise.all([
+    getMembers(),
+    getSessions(),
+    getSubmissions(memberId),
+    getVoiceAssessments(memberId),
+    hasAdminClient()
+      ? createAdminClient().from("hub_posts").select("id").eq("author_id", memberId)
+      : Promise.resolve({ data: [] }),
+  ]);
+  const member = memberList.find((m) => m.id === memberId);
+  if (!member) return null;
+
+  const sessionIds = sessions.map((s) => s.id);
+  let present = 0;
+  if (isDemoMode) {
+    demoStore.attendance.forEach((set) => {
+      if (set.has(memberId)) present++;
+    });
+  } else if (hasAdminClient() && sessionIds.length) {
+    const admin = createAdminClient();
+    const { data } = await admin
+      .from("attendance")
+      .select("session_id")
+      .eq("user_id", memberId)
+      .eq("status", "present")
+      .in("session_id", sessionIds);
+    present = data?.length ?? 0;
+  }
+  const attendanceRate = sessionIds.length ? Math.round((present / sessionIds.length) * 100) : 0;
+
+  return {
+    member,
+    attendanceRate,
+    attendanceTier: attendanceTier(attendanceRate),
+    present,
+    totalSessions: sessionIds.length,
+    submissions,
+    assessments,
+    hubPostCount: hubPosts.data?.length ?? 0,
+  };
+}
+
+export async function getHubPostEngagement(postIds: string[]) {
+  if (!postIds.length) return { comments: new Map<string, number>(), reactions: new Map<string, number>() };
+  if (isDemoMode) {
+    return { comments: new Map(), reactions: new Map() };
+  }
+  const supabase = await createClient();
+  const [{ data: comments }, { data: reactions }] = await Promise.all([
+    supabase.from("hub_post_comments").select("post_id").in("post_id", postIds),
+    supabase.from("hub_post_reactions").select("post_id").in("post_id", postIds),
+  ]);
+  const commentCounts = new Map<string, number>();
+  const reactionCounts = new Map<string, number>();
+  for (const c of comments ?? []) {
+    const pid = String(c.post_id);
+    commentCounts.set(pid, (commentCounts.get(pid) ?? 0) + 1);
+  }
+  for (const r of reactions ?? []) {
+    const pid = String(r.post_id);
+    reactionCounts.set(pid, (reactionCounts.get(pid) ?? 0) + 1);
+  }
+  return { comments: commentCounts, reactions: reactionCounts };
+}
+
+
 export async function getImpactMetrics() {
   if (isDemoMode) {
     let checkins = 0;

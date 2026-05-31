@@ -1,85 +1,76 @@
 import Link from "next/link";
-import { demoStore } from "@/lib/demo-store";
-import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
+import { Panel, StatPanel } from "@/components/ui/panel";
+import { Button } from "@/components/ui/button";
+import { getImpactMetrics, getAnnouncements } from "@/lib/data/portal";
+import { EmptyState } from "@/components/ui/empty-state";
 
-export default function AdminOverview() {
-  const pending = demoStore.applications.filter((a) => a.status === "pending").length;
-  const activeMembers = [...demoStore.profiles.values()].filter((p) => p.role === "member").length;
-  const activeSessions = demoStore.sessions.length;
-  const attendanceTotal = [...demoStore.attendance.values()].reduce((sum, set) => sum + set.size, 0);
+export default async function AdminOverview() {
+  const [metrics, announcements] = await Promise.all([getImpactMetrics(), getAnnouncements()]);
 
   return (
     <div>
-      <div className="rounded-[2rem] bg-[var(--voci-dark-blue)]/5 p-8 shadow-lg">
-        <h1 className="font-display text-4xl font-bold text-[var(--voci-dark-blue)]">Admin overview</h1>
-        <p className="mt-2 max-w-2xl text-sm text-[var(--voci-navy)]/75">
-          Cohort management for operations, assessments, and community momentum.
-        </p>
-      </div>
+      <PageHeader
+        title="Admin overview"
+        description="Cohort management for operations, assessments, and community momentum."
+      />
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="rounded-3xl bg-white/95 p-6 shadow-sm">
-          <p className="text-sm uppercase tracking-[0.24em] text-[var(--voci-gold)]">Applications</p>
-          <p className="mt-3 text-4xl font-bold text-[var(--voci-dark-blue)]">{pending}</p>
-          <p className="mt-2 text-sm text-[var(--voci-navy)]/70">Awaiting review</p>
-        </Card>
-        <Card className="rounded-3xl bg-white/95 p-6 shadow-sm">
-          <p className="text-sm uppercase tracking-[0.24em] text-[var(--voci-blue)]">Sessions</p>
-          <p className="mt-3 text-4xl font-bold text-[var(--voci-dark-blue)]">{activeSessions}</p>
-          <p className="mt-2 text-sm text-[var(--voci-navy)]/70">Active roster</p>
-        </Card>
-        <Card className="rounded-3xl bg-white/95 p-6 shadow-sm">
-          <p className="text-sm uppercase tracking-[0.24em] text-[var(--voci-gold)]">Submissions</p>
-          <p className="mt-3 text-4xl font-bold text-[var(--voci-dark-blue)]">{demoStore.submissions.length}</p>
-          <p className="mt-2 text-sm text-[var(--voci-navy)]/70">Student work on file</p>
-        </Card>
-        <Card className="rounded-3xl bg-white/95 p-6 shadow-sm">
-          <p className="text-sm uppercase tracking-[0.24em] text-[var(--voci-blue)]">Partner leads</p>
-          <p className="mt-3 text-4xl font-bold text-[var(--voci-dark-blue)]">{demoStore.partnerInquiries.length}</p>
-          <p className="mt-2 text-sm text-[var(--voci-navy)]/70">New inquiries</p>
-        </Card>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatPanel label="Applications" value={metrics.pendingApplications} hint="Awaiting review" />
+        <StatPanel label="Sessions" value={metrics.sessions} hint="Scheduled" accent="blue" />
+        <StatPanel label="Members" value={metrics.members} hint="Active in cohort" />
+        <StatPanel label="Messages" value={metrics.contactMessages + metrics.partnerInquiries} hint="Contact + partner" accent="blue" />
       </div>
 
       <div className="mt-8 grid gap-4 lg:grid-cols-[1.3fr_0.9fr]">
-        <Card className="rounded-[2rem] bg-white/95 p-8 shadow-sm border border-[var(--voci-blue)]/10">
+        <Panel className="p-8">
           <h2 className="text-2xl font-semibold text-[var(--voci-dark-blue)]">Operational pulse</h2>
-          <p className="mt-3 text-sm text-[var(--voci-navy)]/75">
-            See progress across the cohort and take action on admissions, sessions, and impact reporting.
+          <p className="mt-3 text-sm text-[var(--voci-muted)]">
+            Average attendance {metrics.avgAttendance}% ({metrics.attendanceTier.replace("_", " ")}).
           </p>
-          <div className="mt-6 space-y-4 text-sm text-[var(--voci-navy)]/80">
-            <div className="flex items-center justify-between rounded-3xl bg-[var(--voci-blue)]/5 p-4">
-              <span>Member engagement</span>
-              <span className="font-semibold">{attendanceTotal} check-ins</span>
+          <div className="mt-6 space-y-4 text-sm">
+            <div className="flex items-center justify-between rounded-2xl bg-[var(--voci-blue)]/5 p-4">
+              <span>Hub posts</span>
+              <span className="font-semibold">{metrics.hubPosts}</span>
             </div>
-            <div className="flex items-center justify-between rounded-3xl bg-[var(--voci-gold)]/10 p-4">
+            <div className="flex items-center justify-between rounded-2xl bg-[var(--voci-gold)]/10 p-4">
               <span>Voice assessments</span>
-              <span className="font-semibold">{demoStore.voiceAssessments.length}</span>
+              <span className="font-semibold">{metrics.voiceAssessments}</span>
             </div>
           </div>
-        </Card>
+        </Panel>
 
-        <Card className="rounded-[2rem] bg-[var(--voci-navy)]/5 p-6 shadow-sm border border-[var(--voci-navy)]/10">
-          <p className="text-sm uppercase tracking-[0.24em] text-[var(--voci-gold)]">Announcements</p>
+        <Panel>
+          <p className="text-sm uppercase tracking-[0.2em] text-[var(--voci-gold)]">Announcements</p>
           <div className="mt-4 space-y-3">
-            {demoStore.announcements.map((item) => (
-              <div key={item.id} className="rounded-3xl bg-white/95 p-4 shadow-sm">
-                <p className="font-semibold text-[var(--voci-dark-blue)]">{item.title}</p>
-                <p className="mt-1 text-sm text-[var(--voci-navy)]/75">{item.body}</p>
-              </div>
-            ))}
+            {announcements.length === 0 ? (
+              <EmptyState
+                title="No announcements"
+                description="Publish updates from the Announcements page."
+                actionLabel="Create announcement"
+                actionHref="/admin/announcements"
+              />
+            ) : (
+              announcements.slice(0, 3).map((item: { id: string; title: string; body: string }) => (
+                <div key={item.id} className="rounded-xl border border-[var(--voci-border)] p-4">
+                  <p className="font-semibold text-[var(--voci-dark-blue)]">{item.title}</p>
+                  <p className="mt-1 line-clamp-2 text-sm text-[var(--voci-muted)]">{item.body}</p>
+                </div>
+              ))
+            )}
           </div>
-        </Card>
+        </Panel>
       </div>
 
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/admin/applications" className="rounded-3xl bg-[var(--voci-gold)] px-5 py-3 text-sm font-semibold text-[var(--voci-navy)] shadow-sm">
-          Review applications
+        <Link href="/admin/applications">
+          <Button>Review applications</Button>
         </Link>
-        <Link href="/admin/impact" className="rounded-3xl border border-[var(--voci-dark-blue)]/10 px-5 py-3 text-sm shadow-sm">
-          Export impact report
+        <Link href="/admin/impact">
+          <Button variant="outline">Export impact report</Button>
         </Link>
-        <Link href="/admin/sessions" className="rounded-3xl border border-[var(--voci-blue)]/10 px-5 py-3 text-sm shadow-sm">
-          Manage sessions
+        <Link href="/admin/sessions">
+          <Button variant="outline">Manage sessions</Button>
         </Link>
       </div>
     </div>

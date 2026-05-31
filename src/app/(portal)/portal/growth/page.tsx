@@ -1,6 +1,7 @@
 import { getCurrentProfile } from "@/lib/auth";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { ProgressRing } from "@/components/ui/progress-ring";
 import { Badge } from "@/components/ui/badge";
 import { VOICE_LEVEL_NAMES } from "@/lib/types";
@@ -35,7 +36,12 @@ export default async function GrowthPage() {
     <div>
       <PageHeader title="My Growth" description="VOCI Voice Levels™ — confidential development map." />
       {!assessment ? (
-        <Card className="p-8 text-center"><p className="font-semibold">Growth assessment pending</p></Card>
+        <EmptyState
+          title="Growth assessment pending"
+          description="Your ELT facilitator will complete your first Voice Levels assessment soon."
+          actionLabel="View sessions"
+          actionHref="/portal/sessions"
+        />
       ) : (
         <>
           <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">

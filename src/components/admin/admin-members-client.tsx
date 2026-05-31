@@ -1,7 +1,8 @@
 "use client";
 
-import { useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   updateMemberRoleAction,
   inviteMemberAction,
@@ -11,6 +12,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { FormCard } from "@/components/ui/form-card";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +23,22 @@ const ROLES: UserRole[] = ["founder", "elt", "cohort_coordinator", "hub_leader",
 
 export function AdminMembersClient({ members, cohortId }: { members: Profile[]; cohortId: string }) {
   const [pending, start] = useTransition();
+  const [query, setQuery] = useState("");
+  const [roleFilter, setRoleFilter] = useState<UserRole | "all">("all");
   const router = useRouter();
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return members.filter((m) => {
+      if (roleFilter !== "all" && m.role !== roleFilter) return false;
+      if (!q) return true;
+      return (
+        m.full_name.toLowerCase().includes(q) ||
+        m.email.toLowerCase().includes(q) ||
+        (m.sphere ?? "").toLowerCase().includes(q)
+      );
+    });
+  }, [members, query, roleFilter]);
 
   return (
     <div>
@@ -96,12 +113,32 @@ export function AdminMembersClient({ members, cohortId }: { members: Profile[]; 
         </form>
       </FormCard>
 
+      <div className="mb-6 flex flex-wrap gap-3">
+        <Input
+          placeholder="Search name, email, sphere…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="max-w-xs bg-white"
+        />
+        <Select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as UserRole | "all")}>
+          <option value="all">All roles</option>
+          {ROLES.map((r) => (
+            <option key={r} value={r}>{r}</option>
+          ))}
+        </Select>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState title="No members match" description="Create an account above or adjust your filters." />
+      ) : (
       <div className="space-y-3">
-        {members.map((m) => (
+        {filtered.map((m) => (
           <div key={m.id} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-4 shadow-sm">
             <div>
-              <p className="font-semibold">{m.full_name}</p>
-              <p className="text-sm text-[var(--voci-muted)]">{m.email}</p>
+              <Link href={`/admin/members/${m.id}`} className="font-semibold text-[var(--voci-blue)] hover:underline">
+                {m.full_name}
+              </Link>
+              <p className="text-sm text-[var(--voci-muted)]">{m.email}{m.sphere ? ` · ${m.sphere}` : ""}</p>
             </div>
             <div className="flex items-center gap-2">
               <Badge variant="blue">{m.role}</Badge>
@@ -130,6 +167,7 @@ export function AdminMembersClient({ members, cohortId }: { members: Profile[]; 
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }
