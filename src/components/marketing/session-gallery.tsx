@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { X, ZoomIn } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { StorageImage } from "@/components/ui/storage-image";
 import type { GalleryItem, GalleryPillar } from "@/lib/content/gallery-data";
 import { GALLERY_FILTERS } from "@/lib/content/gallery-data";
 
@@ -54,13 +54,12 @@ export function SessionGallery({
             className="group mb-4 block w-full break-inside-avoid overflow-hidden rounded-2xl shadow-md transition hover:shadow-xl"
           >
             <div className="relative">
-              <Image
+              <StorageImage
                 src={item.imageUrl}
                 alt={item.title}
+                className="h-auto w-full object-cover transition duration-300 group-hover:scale-105"
                 width={800}
                 height={600}
-                className="h-auto w-full object-cover transition duration-300 group-hover:scale-105"
-                unoptimized
               />
               <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/70 to-transparent p-4 opacity-0 transition group-hover:opacity-100">
                 <div className="text-left text-white">
@@ -92,13 +91,12 @@ export function SessionGallery({
             >
               <X size={20} />
             </button>
-            <Image
+            <StorageImage
               src={lightbox.imageUrl}
               alt={lightbox.title}
+              className="max-h-[60vh] w-full rounded-xl object-contain"
               width={1200}
               height={800}
-              className="max-h-[60vh] w-full rounded-xl object-contain"
-              unoptimized
             />
             <div className="mt-4 px-2">
               <p className="text-xs font-bold uppercase text-[var(--voci-red)]">{lightbox.pillar}</p>

@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { showToast } from "@/components/ui/toast";
 import type { GalleryItem } from "@/lib/content/gallery-data";
 import { GALLERY_FILTERS } from "@/lib/content/gallery-data";
-import Image from "next/image";
+import { StorageImage } from "@/components/ui/storage-image";
 
 export function AdminGalleryClient({ items }: { items: GalleryItem[] }) {
   const [list, setList] = useState(items);
@@ -72,7 +72,7 @@ export function AdminGalleryClient({ items }: { items: GalleryItem[] }) {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((item) => (
           <div key={item.id} className="overflow-hidden rounded-2xl bg-white shadow-sm">
-            <Image src={item.imageUrl} alt={item.title} width={400} height={250} className="h-40 w-full object-cover" unoptimized />
+            <StorageImage src={item.imageUrl} alt={item.title} className="h-40 w-full object-cover" width={400} height={250} />
             <div className="p-4">
               <div className="flex flex-wrap gap-1">
                 <Badge variant="blue">{item.pillar}</Badge>

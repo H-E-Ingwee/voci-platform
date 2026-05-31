@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
+import { StorageImage } from "@/components/ui/storage-image";
 import { addHubCommentAction, toggleHubReactionAction, deleteHubPostAction } from "@/app/actions/hub-engagement";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -57,13 +57,10 @@ export function HubPostCard({
       )}
       {post.image_url && (
         <div className="relative mt-4 overflow-hidden rounded-xl border border-[var(--voci-border)]">
-          <Image
+          <StorageImage
             src={post.image_url}
             alt={post.title ?? "Hub post photo"}
-            width={800}
-            height={500}
             className="h-auto max-h-96 w-full object-cover"
-            unoptimized={post.image_url.startsWith("data:")}
           />
         </div>
       )}

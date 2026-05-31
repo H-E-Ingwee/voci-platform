@@ -177,7 +177,10 @@ export async function getHubPosts(hubId?: string, options?: { includeHidden?: bo
     });
   }
   const supabase = await createClient();
-  let q = supabase.from("hub_posts").select("*, profiles(full_name)").order("created_at", { ascending: false });
+  let q = supabase
+    .from("hub_posts")
+    .select("*, author:profiles!hub_posts_author_id_fkey(full_name)")
+    .order("created_at", { ascending: false });
   if (hubId) q = q.eq("hub_id", hubId);
   const { data, error } = await q;
   if (error) console.error("[portal] hub_posts:", error.message);
@@ -186,7 +189,7 @@ export async function getHubPosts(hubId?: string, options?: { includeHidden?: bo
       id: String(row.id),
       hub_id: String(row.hub_id),
       author_id: String(row.author_id),
-      author_name: (row.profiles as { full_name?: string })?.full_name,
+      author_name: (row.author as { full_name?: string })?.full_name,
       title: row.title ? String(row.title) : undefined,
       body: String(row.body),
       image_url: row.image_url ? String(row.image_url) : undefined,
@@ -212,7 +215,7 @@ export async function getHubPostComments(postIds: string[]) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("hub_post_comments")
-    .select("*, profiles(full_name)")
+    .select("*, author:profiles!hub_post_comments_author_id_fkey(full_name)")
     .in("post_id", postIds)
     .order("created_at", { ascending: true });
   if (error) console.error("[portal] hub_post_comments:", error.message);
@@ -220,7 +223,7 @@ export async function getHubPostComments(postIds: string[]) {
     id: String(row.id),
     post_id: String(row.post_id),
     author_id: String(row.author_id),
-    author_name: (row.profiles as { full_name?: string })?.full_name,
+    author_name: (row.author as { full_name?: string })?.full_name,
     body: String(row.body),
     created_at: String(row.created_at),
   }));
