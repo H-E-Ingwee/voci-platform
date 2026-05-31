@@ -17,6 +17,7 @@ export async function createResourceAction(formData: FormData) {
   const resource_type = String(formData.get("resource_type") || "Guide");
   const url = String(formData.get("url") || "");
   const description = String(formData.get("description") || "");
+  const audience = String(formData.get("audience") || "members");
   const cohortId = String(formData.get("cohort_id") || COHORT_ID);
   const file = formData.get("file") as File | null;
 
@@ -44,11 +45,13 @@ export async function createResourceAction(formData: FormData) {
     file_path,
     description: description || null,
     published: true,
+    audience: audience === "public" ? "public" : "members",
   });
   if (error) return { error: error.message };
 
   revalidatePath("/portal/resources");
   revalidatePath("/admin/resources");
+  revalidatePath("/resources");
   return { success: true };
 }
 
@@ -63,5 +66,6 @@ export async function deleteResourceAction(id: string) {
   if (error) return { error: error.message };
   revalidatePath("/portal/resources");
   revalidatePath("/admin/resources");
+  revalidatePath("/resources");
   return { success: true };
 }

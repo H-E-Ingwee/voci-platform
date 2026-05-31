@@ -27,7 +27,21 @@ export const metadata: Metadata = {
   openGraph: {
     title: SITE.fullName,
     description: SITE.tagline,
-    images: ["/images/voci-logo.png"],
+    type: "website",
+    images: [
+      {
+        url: "/images/voci-og.svg",
+        width: 1200,
+        height: 630,
+        alt: SITE.fullName,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE.fullName,
+    description: SITE.tagline,
+    images: ["/images/voci-og.svg"],
   },
 };
 

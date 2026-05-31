@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Voice of Change Initiative">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#14213d"/>
+      <stop offset="100%" stop-color="#007bff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="180" cy="315" r="90" fill="#C28B00" opacity="0.9"/>
+  <text x="180" y="340" text-anchor="middle" font-family="Arial,sans-serif" font-size="72" font-weight="700" fill="#14213d">V</text>
+  <text x="320" y="280" font-family="Arial,sans-serif" font-size="56" font-weight="700" fill="#fff">Voice of Change Initiative</text>
+  <text x="320" y="360" font-family="Arial,sans-serif" font-size="32" fill="#e6f2ff">Empowering voices. Transforming leaders.</text>
+</svg>

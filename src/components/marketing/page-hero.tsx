@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 export function PageHero({
   title,
   subtitle,
-  image = BRAND.heroImage,
+  image = BRAND.heroImageFallback,
   children,
 }: {
   title: string;
@@ -22,38 +22,49 @@ export function PageHero({
   }, []);
 
   return (
-    <header
-      className="page-hero text-white relative overflow-hidden"
-      style={{ backgroundImage: `url(${image})` }}
-    >
-      <div className={cn("hero-overlay absolute inset-0")} />
-      
-      <div className="relative z-10 mx-auto max-w-4xl px-4 py-24 text-center flex flex-col items-center justify-center min-h-[42vh]">
-        <div className={cn(
-          "transition-all duration-700",
-          isLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-        )}>
-          <h1 className="font-display text-4xl font-bold md:text-5xl lg:text-6xl leading-tight">
-            {title}
-          </h1>
+    <header className="page-hero relative overflow-hidden text-white">
+      <div
+        className="absolute inset-0 bg-cover bg-center"
+        style={{ backgroundImage: `url(${image})` }}
+        aria-hidden
+      />
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(160deg, rgba(20,33,61,0.9) 0%, rgba(0,123,255,0.5) 100%)",
+        }}
+        aria-hidden
+      />
+
+      <div className="relative z-10 mx-auto flex min-h-[42vh] max-w-4xl flex-col items-center justify-center px-4 py-24 text-center">
+        <div
+          className={cn(
+            "transition-all duration-700",
+            isLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+          )}
+        >
+          <h1 className="font-display text-4xl font-bold leading-tight md:text-5xl lg:text-6xl">{title}</h1>
         </div>
 
         {subtitle && (
-          <div className={cn(
-            "transition-all duration-700 delay-150",
-            isLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-          )}>
-            <p className="mx-auto mt-6 max-w-2xl text-lg md:text-xl text-white/90">
-              {subtitle}
-            </p>
+          <div
+            className={cn(
+              "transition-all duration-700 delay-150",
+              isLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+            )}
+          >
+            <p className="mx-auto mt-6 max-w-2xl text-lg text-white/90 md:text-xl">{subtitle}</p>
           </div>
         )}
 
         {children && (
-          <div className={cn(
-            "mt-8 transition-all duration-700 delay-300",
-            isLoaded ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-8 scale-95"
-          )}>
+          <div
+            className={cn(
+              "mt-8 transition-all duration-700 delay-300",
+              isLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+            )}
+          >
             {children}
           </div>
         )}

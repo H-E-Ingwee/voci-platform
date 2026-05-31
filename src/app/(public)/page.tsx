@@ -1,13 +1,17 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { DynamicHero } from "@/components/marketing/dynamic-hero";
+import { HomeHero } from "@/components/marketing/home-hero";
 import { SectionHeader } from "@/components/marketing/section-header";
 import { StatCounter } from "@/components/marketing/stat-counter";
 import { VideoFeature } from "@/components/marketing/video-feature";
 import { PartnersMarquee } from "@/components/marketing/partners-marquee";
 import { HomeTestimonials } from "@/components/marketing/home-testimonials";
 import { GalleryTeaser } from "@/components/marketing/gallery-teaser";
-import { BRAND } from "@/lib/content/brand";
+import { DarkCtaBand } from "@/components/marketing/sections/dark-cta-band";
+import { ValueGrid } from "@/components/marketing/sections/value-grid";
+import { SphereCards } from "@/components/marketing/sections/sphere-cards";
+import { BRAND, COHORT_COPY } from "@/lib/content/brand";
+import { MARKETING_SPHERES } from "@/lib/content/spheres";
 import { COHORT_REPORT } from "@/lib/content/cohort-report";
 import { CURRICULUM_PILLARS } from "@/lib/content/programs-detail";
 import { SITE } from "@/lib/constants";
@@ -68,54 +72,13 @@ const values = [
   },
 ];
 
-const spheres = [
-  {
-    title: "Government",
-    desc: "Raising voices in civic spaces",
-    icon: "🏛️",
-  },
-  {
-    title: "Economics",
-    desc: "Empowering entrepreneurship",
-    icon: "💼",
-  },
-  {
-    title: "Science & Technology",
-    desc: "Innovation through communication",
-    icon: "🚀",
-  },
-  {
-    title: "Church & Faith",
-    desc: "Values-driven leadership",
-    icon: "✨",
-  },
-  {
-    title: "Family",
-    desc: "Strengthening relationships",
-    icon: "👨‍👩‍👧‍👦",
-  },
-  {
-    title: "Education",
-    desc: "Transforming learning spaces",
-    icon: "📚",
-  },
-  {
-    title: "Communication & Media",
-    desc: "Narrative shaping power",
-    icon: "📢",
-  },
-  {
-    title: "Arts & Entertainment",
-    desc: "Creative expression & influence",
-    icon: "🎨",
-  },
-];
+const spheres = MARKETING_SPHERES;
 
 export default function HomePage() {
   return (
     <>
       {/* Hero Section */}
-      <DynamicHero />
+      <HomeHero />
 
       <section className="py-20 bg-[var(--voci-light-blue)]">
         <div className="mx-auto max-w-6xl px-4">
@@ -243,7 +206,7 @@ export default function HomePage() {
               title="See student transformation in a short story"
               description="A story of how VOCI members discover their voice, lead with purpose, and turn confidence into community impact."
               videoSrc="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-              posterSrc={BRAND.aboutImage}
+              posterSrc={BRAND.aboutImageFallback}
               ctaText="Watch the story"
               ctaHref="/about"
             />
@@ -318,32 +281,7 @@ export default function HomePage() {
             className="mb-16"
           />
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {values.map((value, idx) => {
-              const Icon = value.icon;
-              return (
-                <div
-                  key={value.name}
-                  className="animate-fade-in-up card-hover group"
-                  style={{ animationDelay: `${idx * 0.08}s` }}
-                >
-                  <div className={`rounded-2xl p-6 border border-gray-200 h-full transition-all ${value.bg}`}>
-                    <div className="flex items-start gap-4">
-                      <div className={`p-3 rounded-lg ${value.bg} group-hover:scale-110 transition-transform`}>
-                        <Icon className={`w-6 h-6 ${value.color}`} />
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="font-display font-bold text-lg text-[var(--voci-dark-blue)]">
-                          {value.name}
-                        </h4>
-                        <p className="text-sm text-[var(--voci-gray-text)] mt-1">{value.desc}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <ValueGrid values={values} />
         </div>
       </section>
 
@@ -357,25 +295,7 @@ export default function HomePage() {
             className="mb-16"
           />
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {spheres.map((sphere, idx) => (
-              <div
-                key={sphere.title}
-                className="animate-fade-in-up card-hover group"
-                style={{ animationDelay: `${idx * 0.06}s` }}
-              >
-                <div className="rounded-xl bg-white p-6 border border-gray-200 h-full text-center hover:border-[var(--voci-gold)]/50">
-                  <div className="text-4xl mb-3 group-hover:scale-125 transition-transform inline-block">
-                    {sphere.icon}
-                  </div>
-                  <h4 className="font-display font-bold text-[var(--voci-dark-blue)] mb-2">
-                    {sphere.title}
-                  </h4>
-                  <p className="text-sm text-[var(--voci-gray-text)]">{sphere.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <SphereCards spheres={spheres} />
         </div>
       </section>
 
@@ -463,38 +383,12 @@ export default function HomePage() {
 
       <HomeTestimonials />
 
-      {/* Call to Action Section */}
-      <section className="relative py-20 overflow-hidden">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url(${BRAND.heroImage})` }}
-        >
-          <div className="hero-overlay absolute inset-0" />
-        </div>
-
-        <div className="relative z-10 mx-auto max-w-4xl px-4 text-center py-12">
-          <div className="animate-fade-in-down">
-            <h2 className="font-display text-4xl md:text-5xl font-bold text-white mb-6">
-              Ready to Transform Your Voice?
-            </h2>
-            <p className="text-lg text-white/90 mb-10 max-w-2xl mx-auto">
-              Join thousands of emerging leaders, entrepreneurs, and advocates building a movement for meaningful change across Kenya and beyond.
-            </p>
-            <div className="flex flex-wrap justify-center gap-4">
-              <Link href="/apply">
-                <Button size="lg" className="btn-pill px-8 bg-[var(--voci-gold)] text-[var(--voci-dark-blue)] hover:bg-white">
-                  Apply Now <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-              </Link>
-              <Link href="/contact">
-                <Button variant="outline" size="lg" className="btn-pill border-white text-white hover:bg-white hover:text-[var(--voci-dark-blue)] px-8">
-                  Get In Touch
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <DarkCtaBand
+        title="Ready to Transform Your Voice?"
+        description={`Join ${COHORT_COPY.trainedStat} emerging leaders building principled influence across Kenya — applications open for ${COHORT_COPY.activeRecruitment}.`}
+        backgroundImage={BRAND.heroImageFallback}
+        primaryLabel={`Apply — ${COHORT_COPY.activeRecruitment}`}
+      />
     </>
   );
 }

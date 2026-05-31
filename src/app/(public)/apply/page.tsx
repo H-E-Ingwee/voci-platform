@@ -10,6 +10,7 @@ import { FormCard } from "@/components/ui/form-card";
 import { FormStepper } from "@/components/ui/form-stepper";
 import { FormField } from "@/components/ui/form-field";
 import { PageHero } from "@/components/marketing/page-hero";
+import { COHORT_COPY } from "@/lib/content/brand";
 import { showToast } from "@/components/ui/toast";
 import { SPHERES } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -86,24 +87,42 @@ export default function ApplyPage() {
 
   if (result?.success) {
     return (
-      <div className="mx-auto max-w-lg px-4 py-16 text-center">
-        <CheckCircle className="mx-auto text-[var(--voci-success)]" size={48} />
-        <h1 className="mt-4 font-display text-3xl font-bold text-[var(--voci-dark-blue)]">Application received</h1>
-        <p className="mt-4">Reference: <strong className="text-[var(--voci-blue)]">{result.ref}</strong></p>
-        <p className="mt-2 text-sm text-[var(--voci-muted)]">
-          The Membership Review Committee will respond within 7 days.
-        </p>
-        <Link href="/" className="mt-8 inline-block text-sm text-[var(--voci-blue)] hover:underline">
-          Return home
-        </Link>
-      </div>
+      <>
+        <PageHero title="Application received" subtitle={`Reference ${result.ref}`} />
+        <div className="mx-auto max-w-lg px-4 py-12 text-center">
+          <div className="rounded-3xl border border-[var(--voci-border)] bg-white p-10 shadow-lg">
+            <CheckCircle className="mx-auto text-[var(--voci-success)]" size={48} />
+            <h2 className="mt-4 font-display text-2xl font-bold text-[var(--voci-dark-blue)]">You&apos;re on the list</h2>
+            <p className="mt-4 text-[var(--voci-muted)]">
+              The Membership Review Committee will respond within <strong>7 business days</strong>.
+            </p>
+            <p className="mt-2 text-sm text-[var(--voci-muted)]">
+              Save your reference: <strong className="text-[var(--voci-blue)]">{result.ref}</strong>
+            </p>
+            <Link href="/" className="mt-8 inline-block text-sm font-semibold text-[var(--voci-blue)] hover:underline">
+              Return home
+            </Link>
+          </div>
+          <p className="mt-6 text-xs text-[var(--voci-muted)]">
+            <Link href="/privacy" className="hover:underline">Privacy policy</Link>
+            {" · "}
+            Questions? <Link href="/contact" className="hover:underline">Contact us</Link>
+          </p>
+        </div>
+      </>
     );
   }
 
   return (
     <>
-      <PageHero title="Member Application" subtitle="Cohort 1 — Murang'a University of Technology · 2026" />
+      <PageHero title="Member Application" subtitle={COHORT_COPY.applySubtitle} />
       <div className="mx-auto max-w-2xl px-4 py-12">
+        <p className="mb-6 text-center text-sm text-[var(--voci-muted)]">
+          Applications reviewed within 7 days ·{" "}
+          <Link href="/privacy" className="text-[var(--voci-blue)] hover:underline">
+            Privacy policy
+          </Link>
+        </p>
         <FormCard>
           <FormStepper steps={STEPS} current={step} />
           <form onSubmit={handleSubmit} className="space-y-6">

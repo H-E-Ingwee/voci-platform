@@ -11,6 +11,7 @@ import { FormCard } from "@/components/ui/form-card";
 import { FormField } from "@/components/ui/form-field";
 import { Select } from "@/components/ui/select";
 import { submitContactAction } from "@/app/actions/contact";
+import { MapPin, Phone, Mail } from "lucide-react";
 import { showToast } from "@/components/ui/toast";
 
 const SUBJECTS = [
@@ -34,20 +35,26 @@ export default function ContactPage() {
           <SectionHeader subtitle="CONTACT INFO" subtitleClass="text-[var(--voci-red)]" title="Reach Out to Our Team" />
           <div className="grid gap-6 md:grid-cols-3">
             <div className="rounded-2xl bg-white p-6 text-center shadow-sm">
-              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl bg-[var(--voci-blue)] text-white text-xl">📍</div>
+              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl bg-[var(--voci-blue)] text-white">
+                <MapPin className="h-7 w-7" />
+              </div>
               <h4 className="font-display font-bold">Our Location</h4>
               <p className="mt-2 text-sm text-[var(--voci-gray-text)]">
                 Murang&apos;a University of Technology, P.O Box 75-10200, Murang&apos;a, Kenya
               </p>
             </div>
             <div className="rounded-2xl bg-white p-6 text-center shadow-sm">
-              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl bg-[var(--voci-red)] text-white text-xl">📞</div>
+              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl bg-[var(--voci-red)] text-white">
+                <Phone className="h-7 w-7" />
+              </div>
               <h4 className="font-display font-bold">Call Us</h4>
               <p className="mt-2 text-sm">{SITE.phone}</p>
               <p className="text-xs text-[var(--voci-gray-text)]">Mon–Fri: 9:00 AM – 5:00 PM EAT</p>
             </div>
             <div className="rounded-2xl bg-white p-6 text-center shadow-sm">
-              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl bg-[var(--voci-gold)] text-white text-xl">✉</div>
+              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl bg-[var(--voci-gold)] text-white">
+                <Mail className="h-7 w-7" />
+              </div>
               <h4 className="font-display font-bold">Email</h4>
               <a href={`mailto:${SITE.email}`} className="mt-2 block text-sm text-[var(--voci-blue)]">
                 {SITE.email}

@@ -110,7 +110,7 @@ export default function ImpactPage() {
       <PageHero
         title="Impact & Outcomes"
         subtitle={`${COHORT_REPORT.cohort} · ${COHORT_REPORT.campus}`}
-        image={BRAND.aboutImage}
+        image={BRAND.aboutImageFallback}
       >
         <div className="mt-10 flex flex-wrap justify-center gap-4">
           <Link href="/programs">
@@ -128,57 +128,21 @@ export default function ImpactPage() {
 
       <section className="py-12 bg-[var(--voci-light-blue)]/30">
         <div className="mx-auto max-w-6xl px-4">
-          <div className="grid gap-4 md:grid-cols-4">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {impactMetrics.map((metric, idx) => {
               const Icon = metric.icon;
               return (
                 <div
                   key={metric.label}
-                  className="rounded-3xl bg-white p-6 shadow-lg border border-[var(--voci-blue)]/10"
+                  className="card-hover rounded-3xl border border-[var(--voci-blue)]/10 bg-white p-6 shadow-lg"
                   style={{ animationDelay: `${idx * 0.05}s` }}
                 >
-                  <div className="inline-flex items-center justify-center rounded-2xl bg-[var(--voci-blue)]/10 p-3 mb-4 text-[var(--voci-blue)]">
-                    <Icon className="w-5 h-5" />
+                  <div className="mb-4 inline-flex items-center justify-center rounded-2xl bg-[var(--voci-blue)]/10 p-3 text-[var(--voci-blue)]">
+                    <Icon className="h-5 w-5" />
                   </div>
-                  <StatCounter end={metric.value} label="" bare className="text-[var(--voci-dark-blue)]" />
+                  <p className="font-display text-4xl font-bold text-[var(--voci-dark-blue)]">{metric.value}</p>
                   <p className="mt-2 font-semibold text-[var(--voci-dark-blue)]">{metric.label}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Key Metrics */}
-      <section className="py-20 bg-white">
-        <div className="mx-auto max-w-6xl px-4">
-          <SectionHeader
-            subtitle="RESULTS"
-            subtitleClass="text-[var(--voci-blue)]"
-            title="Measurable Impact in Motion"
-            description="Tracking transformation across leadership, communication, and community engagement"
-            className="mb-16"
-          />
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {impactMetrics.map((metric, idx) => {
-              const Icon = metric.icon;
-              return (
-                <div
-                  key={metric.label}
-                  className="animate-fade-in-up card-hover group"
-                  style={{ animationDelay: `${idx * 0.1}s` }}
-                >
-                  <div className="rounded-2xl bg-gradient-to-br from-[var(--voci-light-blue)]/30 to-white border-2 border-gray-200 p-6 text-center h-full group-hover:border-[var(--voci-blue)]/50 group-hover:shadow-xl transition-all">
-                    <div className="p-3 rounded-lg bg-white w-fit mx-auto mb-4 group-hover:scale-110 transition-transform">
-                      <Icon className={`w-8 h-8 ${metric.color}`} />
-                    </div>
-                    <p className="font-display text-4xl font-bold text-[var(--voci-dark-blue)]">
-                      {metric.value}
-                    </p>
-                    <p className="font-bold text-[var(--voci-dark-blue)] mt-2">{metric.label}</p>
-                    <p className="text-sm text-[var(--voci-gray-text)] mt-1">{metric.desc}</p>
-                  </div>
+                  <p className="mt-1 text-sm text-[var(--voci-gray-text)]">{metric.desc}</p>
                 </div>
               );
             })}
@@ -207,9 +171,8 @@ export default function ImpactPage() {
             <VideoFeature
               title="Member story: confidence, clarity, and leadership"
               description="Watch a participant describe the moment they shifted from hesitant to influential through the VOCI programme."
-              videoSrc="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-              posterSrc={BRAND.aboutImage}
-              ctaText="Watch the impact story"
+              posterSrc={BRAND.aboutImageFallback}
+              ctaText="Read cohort report"
               ctaHref="/cohort-report"
             />
           </div>
@@ -375,11 +338,12 @@ export default function ImpactPage() {
               </Link>
             </div>
 
-            <p className="text-white/70 text-sm mt-8 italic">
-              Staff: export live metrics from the{" "}
-              <Link href="/admin/impact" className="text-[var(--voci-gold)] font-semibold hover:underline">
-                admin impact dashboard
-              </Link>
+            <p className="mt-8 text-sm italic text-white/70">
+              Explore measurable outcomes on our{" "}
+              <Link href="/impact" className="font-semibold text-[var(--voci-gold)] hover:underline">
+                impact page
+              </Link>{" "}
+              or download the cohort report for full details.
             </p>
           </div>
         </div>
