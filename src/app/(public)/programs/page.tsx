@@ -2,6 +2,8 @@ import Link from "next/link";
 import { PageHero } from "@/components/marketing/page-hero";
 import { SectionHeader } from "@/components/marketing/section-header";
 import { ProgramTabs } from "@/components/marketing/program-tabs";
+import { StatCounter } from "@/components/marketing/stat-counter";
+import { VideoFeature } from "@/components/marketing/video-feature";
 import { CURRICULUM_PILLARS, EXPANSION_PROGRAMS, INITIATIVES } from "@/lib/content/programs-detail";
 import { Button } from "@/components/ui/button";
 import {
@@ -71,6 +73,62 @@ export default function ProgramsPage() {
               <p className="mt-3 text-[var(--voci-gray-text)]">Flexible delivery for schools, organizations, churches, and youth networks.</p>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="py-20 bg-white">
+        <div className="mx-auto max-w-6xl px-4">
+          <SectionHeader
+            subtitle="HOW IT WORKS"
+            subtitleClass="text-[var(--voci-blue)]"
+            title="A three-stage journey from discovery to leadership impact"
+            description="Every VOCI program is designed to move participants from clarity and confidence to real-world influence and community change."
+            className="mb-16"
+          />
+
+          <div className="grid gap-6 md:grid-cols-3">
+            {[
+              {
+                title: "Discover",
+                description: "Clarify your voice, values, and influence through peer-led cohort sessions.",
+                icon: Users,
+              },
+              {
+                title: "Develop",
+                description: "Practice communication, branding, and leadership in real projects and mentorship.",
+                icon: BookOpen,
+              },
+              {
+                title: "Lead",
+                description: "Apply your skills with confidence in community, campus, and partnership forums.",
+                icon: Award,
+              },
+            ].map((step) => {
+              const Icon = step.icon;
+              return (
+                <div key={step.title} className="rounded-3xl border border-[var(--voci-blue)]/10 bg-[var(--voci-light-blue)]/80 p-8 shadow-sm">
+                  <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--voci-blue)]/10 text-[var(--voci-blue)] mb-5">
+                    <Icon className="w-6 h-6" />
+                  </div>
+                  <h3 className="font-display text-2xl font-bold text-[var(--voci-dark-blue)] mb-3">{step.title}</h3>
+                  <p className="text-[var(--voci-gray-text)]">{step.description}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-20 bg-[var(--voci-light-blue)]">
+        <div className="mx-auto max-w-6xl px-4">
+          <VideoFeature
+            title="Experience the VOCI program story"
+            description="Watch how young leaders move from self-discovery to confident, values-led action in the VOCI learning journey."
+            videoSrc="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+            posterSrc="https://images.pexels.com/photos/3184338/pexels-photo-3184338.jpeg?auto=compress&cs=tinysrgb&w=1200"
+            ctaText="Watch the classroom story"
+            ctaHref="/partner"
+          />
         </div>
       </section>
 

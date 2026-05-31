@@ -3,6 +3,8 @@ import Image from "next/image";
 import { PageHero } from "@/components/marketing/page-hero";
 import { SectionHeader } from "@/components/marketing/section-header";
 import { TestimonialCard } from "@/components/marketing/testimonial-card";
+import { VideoFeature } from "@/components/marketing/video-feature";
+import { StatCounter } from "@/components/marketing/stat-counter";
 import { COHORT_REPORT } from "@/lib/content/cohort-report";
 import { BRAND } from "@/lib/content/brand";
 import { Button } from "@/components/ui/button";

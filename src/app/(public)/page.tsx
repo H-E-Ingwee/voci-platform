@@ -1,7 +1,9 @@
 import Link from "next/link";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { DynamicHero } from "@/components/marketing/dynamic-hero";
 import { SectionHeader } from "@/components/marketing/section-header";
+import { StatCounter } from "@/components/marketing/stat-counter";
+import { VideoFeature } from "@/components/marketing/video-feature";
 import { BRAND } from "@/lib/content/brand";
 import { COHORT_REPORT } from "@/lib/content/cohort-report";
 import { CURRICULUM_PILLARS } from "@/lib/content/programs-detail";
@@ -110,60 +112,43 @@ export default function HomePage() {
   return (
     <>
       {/* Hero Section */}
-      <section className="relative min-h-[95vh] flex items-center justify-center overflow-hidden pt-20">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url(${BRAND.heroImage})` }}
-        >
-          <div className="hero-overlay absolute inset-0" />
-        </div>
+      <DynamicHero />
 
-        {/* Animated Background Elements */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-20 left-10 w-72 h-72 bg-[var(--voci-blue)] rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-pulse-soft"></div>
-          <div className="absolute bottom-20 right-10 w-72 h-72 bg-[var(--voci-red)] rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-pulse-soft" style={{ animationDelay: '2s' }}></div>
-        </div>
-
-        <div className="relative z-10 mx-auto max-w-5xl px-4 py-20 text-center">
-          <div className="animate-fade-in-down">
-            <div className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 mb-6">
-              <Sparkles className="w-4 h-4 text-[var(--voci-gold)] mr-2" />
-              <span className="text-sm font-semibold text-white">Welcome to VOCI Movement</span>
+      <section className="py-20 bg-[var(--voci-light-blue)]">
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] items-start">
+            <div className="space-y-6">
+              <p className="section-subtitle text-[var(--voci-red)]">THE OPPORTUNITY</p>
+              <h2 className="font-display text-4xl font-bold text-[var(--voci-dark-blue)]">
+                Young leaders have the ideas. They need the voice, platform, and confidence to move them forward.
+              </h2>
+              <p className="text-lg text-[var(--voci-gray-text)] leading-relaxed">
+                Many students know what change should look like, but they lack the practical communication and leadership experience to be heard consistently. VOCI bridges that gap with cohort-based training, real-world projects, and values-led mentorship.
+              </p>
             </div>
-            <h1 className="font-display text-5xl md:text-6xl lg:text-7xl font-bold leading-tight text-white mb-4">
-              Your voice is your <span className="text-[var(--voci-gold)]">power</span>
-            </h1>
-            <p className="font-display text-2xl md:text-3xl font-bold text-white/90 mb-8">
-              Use it to inspire, lead, and change the world
-            </p>
-          </div>
-
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-white/85 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-            {SITE.fullName} empowers transformative leaders through exceptional communication,
-            authentic personal branding, and principled leadership rooted in timeless values.
-          </p>
-
-          <div className="mt-12 flex flex-wrap justify-center gap-4 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
-            <Link href="/programs">
-              <Button size="lg" className="btn-pill px-8 bg-[var(--voci-gold)] text-[var(--voci-dark-blue)] hover:bg-white">
-                Explore Programs <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </Link>
-            <Link href="/apply">
-              <Button size="lg" isPill className="px-8">
-                Join Our Movement
-              </Button>
-            </Link>
-          </div>
-        </div>
-
-        {/* Scroll Indicator */}
-        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-pulse">
-          <div className="flex flex-col items-center gap-2">
-            <span className="text-white/60 text-sm">Scroll to explore</span>
-            <svg className="w-6 h-6 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-            </svg>
+            <div className="space-y-4">
+              {[
+                {
+                  title: "Challenge",
+                  description: "Unclear direction, limited confidence, and fragmented influence.",
+                },
+                {
+                  title: "VOCI Solution",
+                  description: "Structured skill-building, brand clarity, and principled leadership practice.",
+                },
+                {
+                  title: "Outcome",
+                  description: "Leaders who speak boldly, serve deeply, and create measurable change.",
+                },
+              ].map((item) => (
+                <div key={item.title} className="rounded-3xl border border-[var(--voci-blue)]/10 bg-white p-6 shadow-sm">
+                  <p className="text-sm uppercase tracking-[0.18em] text-[var(--voci-gold)] font-semibold mb-3">
+                    {item.title}
+                  </p>
+                  <p className="text-[var(--voci-gray-text)]">{item.description}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -222,6 +207,43 @@ export default function HomePage() {
                 <p className="text-sm text-[var(--voci-gray-text)] mt-2 font-semibold">{stat.label}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Proof & Movement Section */}
+      <section className="py-20 bg-[var(--voci-light-blue)]">
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="grid gap-8 xl:grid-cols-[0.95fr_1.05fr] items-start">
+            <div className="space-y-6">
+              <p className="section-subtitle text-[var(--voci-blue)]">IMPACT</p>
+              <h2 className="font-display text-4xl font-bold text-[var(--voci-dark-blue)]">
+                Real outcomes built from a clear learning journey and measurable growth.
+              </h2>
+              <p className="text-lg text-[var(--voci-gray-text)] leading-relaxed">
+                VOCI blends practical cohort experience with values-led mentorship, community engagement, and consistent skills practice to turn ambition into action.
+              </p>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[
+                  { label: "Sessions Delivered", end: "15+" },
+                  { label: "VOCI Hubs", end: "4" },
+                  { label: "Curriculum Pillars", end: "3" },
+                  { label: "Challenge Days", end: "31" },
+                ].map((stat) => (
+                  <StatCounter key={stat.label} end={stat.end} label={stat.label} />
+                ))}
+              </div>
+            </div>
+
+            <VideoFeature
+              title="See student transformation in a short story"
+              description="A story of how VOCI members discover their voice, lead with purpose, and turn confidence into community impact."
+              videoSrc="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+              posterSrc={BRAND.aboutImage}
+              ctaText="Watch the story"
+              ctaHref="/about"
+            />
           </div>
         </div>
       </section>
