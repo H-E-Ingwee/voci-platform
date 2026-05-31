@@ -1,25 +1,70 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { signInDemo, signOut } from "@/lib/auth";
+import { signInDemo } from "@/lib/auth";
+import { isDemoMode } from "@/lib/config";
+import { createClient } from "@/lib/supabase/server";
+import { isStaff, type UserRole } from "@/lib/types";
 
-export async function loginAction(formData: FormData) {
-  const email = String(formData.get("email") ?? "");
+function loginErrorMessage(message: string): string {
+  if (message.toLowerCase().includes("email not confirmed")) {
+    return "Your email is not confirmed yet. Check your inbox for the confirmation link, or ask an admin to activate your account.";
+  }
+  if (message.toLowerCase().includes("invalid login credentials")) {
+    return "Invalid email or password.";
+  }
+  return message;
+}
+
+function resolveRedirect(role: UserRole, next: string): string {
+  if (isStaff(role) && !next.startsWith("/portal")) {
+    return next.startsWith("/admin") ? next : "/admin";
+  }
+  return next || "/portal";
+}
+
+export async function loginAction(formData: FormData): Promise<{ error?: string }> {
+  const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const next = String(formData.get("next") ?? "/portal");
 
-  const profile = await signInDemo(email, password);
-  if (!profile) {
-    return { error: "Invalid credentials" };
+  if (!email || !password) {
+    return { error: "Email and password are required." };
   }
 
-  if (profile.role === "founder" || profile.role === "elt" || profile.role === "cohort_coordinator") {
-    redirect(next.startsWith("/admin") ? next : "/admin");
+  if (isDemoMode) {
+    const profile = await signInDemo(email, password);
+    if (!profile) {
+      return { error: "Invalid email or password." };
+    }
+    redirect(resolveRedirect(profile.role, next));
   }
-  redirect(next.startsWith("/portal") ? next : "/portal");
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) {
+    return { error: loginErrorMessage(error.message) };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return { error: "Sign in failed. Please try again." };
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  const role = (profile?.role ?? "member") as UserRole;
+  redirect(resolveRedirect(role, next));
 }
 
 export async function logoutAction() {
+  const { signOut } = await import("@/lib/auth");
   await signOut();
-  redirect("/");
+  redirect("/login");
 }

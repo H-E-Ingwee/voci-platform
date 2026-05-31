@@ -1,26 +1,18 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { loginAction } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { showToast } from "@/components/ui/toast";
 
-async function loginClient(email: string, password: string, next: string) {
-  const res = await fetch("/api/auth/login", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password, next }),
-  });
-  return res.json();
-}
+const demoMode = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 
 export function LoginForm({ next }: { next: string }) {
   const [error, setError] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [pending, start] = useTransition();
-  const router = useRouter();
 
   const isEmailValid = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const isPasswordValid = password && password.length >= 6;
@@ -28,7 +20,7 @@ export function LoginForm({ next }: { next: string }) {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    
+
     if (!isEmailValid) {
       setError("Please enter a valid email address");
       showToast("Invalid email address", "error");
@@ -44,14 +36,15 @@ export function LoginForm({ next }: { next: string }) {
     setError("");
 
     start(async () => {
-      const res = await loginClient(email, password, next);
-      if (res.error) {
+      const fd = new FormData();
+      fd.set("email", email.trim());
+      fd.set("password", password);
+      fd.set("next", next);
+
+      const res = await loginAction(fd);
+      if (res?.error) {
         setError(res.error);
         showToast(res.error, "error");
-      } else {
-        showToast("Signed in successfully!", "success", 2000);
-        router.push(res.redirect ?? "/portal");
-        router.refresh();
       }
     });
   };
@@ -72,7 +65,7 @@ export function LoginForm({ next }: { next: string }) {
         disabled={pending}
         required
       />
-      
+
       <Input
         name="password"
         type="password"
@@ -94,12 +87,7 @@ export function LoginForm({ next }: { next: string }) {
         </div>
       )}
 
-      <Button
-        type="submit"
-        className="w-full"
-        disabled={!canSubmit}
-        size="lg"
-      >
+      <Button type="submit" className="w-full" disabled={!canSubmit} size="lg">
         {pending ? (
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -110,9 +98,12 @@ export function LoginForm({ next }: { next: string }) {
         )}
       </Button>
 
-      <p className="text-xs text-[var(--voci-navy)]/60 text-center mt-4">
-        Demo credentials: <code className="bg-gray-100 px-1 rounded">founder@voci.demo</code> / <code className="bg-gray-100 px-1 rounded">voci-demo-2026</code>
-      </p>
+      {demoMode && (
+        <p className="text-xs text-[var(--voci-navy)]/60 text-center mt-4">
+          Demo credentials: <code className="bg-gray-100 px-1 rounded">founder@voci.demo</code> /{" "}
+          <code className="bg-gray-100 px-1 rounded">voci-demo-2026</code>
+        </p>
+      )}
     </form>
   );
 }

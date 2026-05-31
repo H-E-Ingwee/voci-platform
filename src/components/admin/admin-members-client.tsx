@@ -1,7 +1,11 @@
 "use client";
 
 import { useTransition } from "react";
-import { updateMemberRoleAction, inviteMemberAction } from "@/app/actions/members";
+import {
+  updateMemberRoleAction,
+  inviteMemberAction,
+  createMemberAccountAction,
+} from "@/app/actions/members";
 import { PageHeader } from "@/components/ui/page-header";
 import { FormCard } from "@/components/ui/form-card";
 import { FormField } from "@/components/ui/form-field";
@@ -19,9 +23,48 @@ export function AdminMembersClient({ members, cohortId }: { members: Profile[]; 
 
   return (
     <div>
-      <PageHeader title="Members" description="Invite members and manage roles." />
+      <PageHeader title="Members" description="Create portal accounts and manage member roles." />
 
-      <FormCard title="Invite member" className="mb-8">
+      <FormCard title="Create member account" className="mb-8">
+        <p className="mb-4 text-sm text-[var(--voci-muted)]">
+          Creates a login-ready member account with email and password. They can sign in immediately.
+        </p>
+        <form
+          className="grid gap-4 sm:grid-cols-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const fd = new FormData(e.currentTarget);
+            fd.set("cohort_id", cohortId);
+            start(async () => {
+              const res = await createMemberAccountAction(fd);
+              if (res.success) {
+                showToast("Member account created", "success");
+                (e.target as HTMLFormElement).reset();
+              } else showToast("error" in res ? res.error ?? "Error" : "Error", "error");
+            });
+          }}
+        >
+          <FormField label="Full name" required>
+            <Input name="full_name" required />
+          </FormField>
+          <FormField label="Email" required>
+            <Input name="email" type="email" required />
+          </FormField>
+          <FormField label="Temporary password" required>
+            <Input name="password" type="password" minLength={8} required placeholder="Min. 8 characters" />
+          </FormField>
+          <div className="flex items-end">
+            <Button type="submit" disabled={pending}>
+              Create account
+            </Button>
+          </div>
+        </form>
+      </FormCard>
+
+      <FormCard title="Invite by email" className="mb-8">
+        <p className="mb-4 text-sm text-[var(--voci-muted)]">
+          Sends a Supabase invite email so the member sets their own password.
+        </p>
         <form
           className="grid gap-4 sm:grid-cols-2"
           onSubmit={(e) => {
@@ -43,7 +86,9 @@ export function AdminMembersClient({ members, cohortId }: { members: Profile[]; 
           <FormField label="Email" required>
             <Input name="email" type="email" required />
           </FormField>
-          <Button type="submit" disabled={pending}>Send invite</Button>
+          <Button type="submit" disabled={pending}>
+            Send invite
+          </Button>
         </form>
       </FormCard>
 
@@ -70,7 +115,9 @@ export function AdminMembersClient({ members, cohortId }: { members: Profile[]; 
                 }}
               >
                 {ROLES.map((r) => (
-                  <option key={r} value={r}>{r}</option>
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
                 ))}
               </Select>
             </div>
