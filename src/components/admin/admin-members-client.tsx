@@ -64,8 +64,8 @@ export function AdminMembersClient({ members, cohortId }: { members: Profile[]; 
                   fd.set("role", e.target.value);
                   start(async () => {
                     const res = await updateMemberRoleAction(fd);
-                    if (res.success) showToast("Role updated", "success");
-                    else showToast(res.error ?? "Error", "error");
+                    if ("success" in res && res.success) showToast("Role updated", "success");
+                    else showToast("error" in res ? res.error ?? "Error" : "Error", "error");
                   });
                 }}
               >
