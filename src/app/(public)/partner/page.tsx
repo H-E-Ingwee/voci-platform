@@ -35,7 +35,7 @@ export default function PartnerPage() {
       <p className="mt-4 text-[var(--voci-navy)]/80">
         Institutions, CBOs, corporates, and young professional networks — build transformative impact together.
       </p>
-      <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+      <form onSubmit={handleSubmit} className="mt-8 space-y-6 rounded-[2rem] bg-white p-8 shadow-lg">
         <Input name="org_name" placeholder="Organisation name *" required />
         <Input name="contact_name" placeholder="Contact name *" required />
         <Input name="email" type="email" placeholder="Email *" required />
@@ -60,7 +60,7 @@ export default function PartnerPage() {
         </select>
         <Textarea name="message" placeholder="Tell us about your partnership vision" rows={4} />
         {error && <p className="text-sm text-[var(--voci-danger)]">{error}</p>}
-        <Button type="submit" disabled={pending} className="w-full">
+        <Button type="submit" disabled={pending} className="w-full rounded-[1.5rem]">
           {pending ? "Sending…" : "Submit inquiry"}
         </Button>
       </form>
