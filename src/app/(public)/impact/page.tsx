@@ -139,7 +139,7 @@ export default function ImpactPage() {
                   <div className="inline-flex items-center justify-center rounded-2xl bg-[var(--voci-blue)]/10 p-3 mb-4 text-[var(--voci-blue)]">
                     <Icon className="w-5 h-5" />
                   </div>
-                  <p className="font-display text-3xl font-bold text-[var(--voci-dark-blue)]">{metric.value}</p>
+                  <StatCounter end={metric.value} label="" bare className="text-[var(--voci-dark-blue)]" />
                   <p className="mt-2 font-semibold text-[var(--voci-dark-blue)]">{metric.label}</p>
                 </div>
               );
@@ -181,6 +181,36 @@ export default function ImpactPage() {
                 </div>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-20 bg-[var(--voci-blue)]/5">
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="grid gap-10 xl:grid-cols-[0.95fr_1.05fr] items-start">
+            <div className="space-y-6 rounded-3xl bg-white p-10 shadow-xl border border-white/60">
+              <p className="section-subtitle text-[var(--voci-gold)]">PROOF</p>
+              <h2 className="font-display text-4xl font-bold text-[var(--voci-dark-blue)]">
+                Stories and data that show how people grow with VOCI.
+              </h2>
+              <p className="text-[var(--voci-gray-text)] leading-relaxed text-lg">
+                The strongest proof is both qualitative and quantitative. This section brings together measurable metrics and participant stories that reflect long-term transformation.
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <StatCounter end="15+" label="Sessions Delivered" />
+                <StatCounter end="4" label="VOCI Hubs" />
+                <StatCounter end="31+" label="Members Engaged" />
+                <StatCounter end="100+" label="Peer Connections" />
+              </div>
+            </div>
+            <VideoFeature
+              title="Member story: confidence, clarity, and leadership"
+              description="Watch a participant describe the moment they shifted from hesitant to influential through the VOCI programme."
+              videoSrc="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+              posterSrc={BRAND.aboutImage}
+              ctaText="Watch the impact story"
+              ctaHref="/cohort-report"
+            />
           </div>
         </div>
       </section>

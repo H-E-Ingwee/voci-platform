@@ -59,12 +59,12 @@ export default function ProgramsPage() {
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="rounded-3xl bg-white p-6 shadow-lg border border-[var(--voci-blue)]/10">
               <p className="text-sm uppercase tracking-[0.2em] text-[var(--voci-gold)] font-semibold mb-3">Core Pillars</p>
-              <p className="font-display text-3xl font-bold text-[var(--voci-dark-blue)]">3</p>
+              <StatCounter end="3" label="" bare className="text-[var(--voci-dark-blue)]" />
               <p className="mt-3 text-[var(--voci-gray-text)]">Communication, branding, and principled leadership for every learning journey.</p>
             </div>
             <div className="rounded-3xl bg-white p-6 shadow-lg border border-[var(--voci-blue)]/10">
               <p className="text-sm uppercase tracking-[0.2em] text-[var(--voci-gold)] font-semibold mb-3">Program Sectors</p>
-              <p className="font-display text-3xl font-bold text-[var(--voci-dark-blue)]">5</p>
+              <StatCounter end="5" label="" bare className="text-[var(--voci-dark-blue)]" />
               <p className="mt-3 text-[var(--voci-gray-text)]">Campus cohorts, community impact, policy advocacy, creative entrepreneurship, and executive influence.</p>
             </div>
             <div className="rounded-3xl bg-white p-6 shadow-lg border border-[var(--voci-blue)]/10">
