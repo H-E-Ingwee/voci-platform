@@ -48,7 +48,8 @@ export default async function Member360Page({ params }: { params: Promise<{ id: 
             {submissions.slice(0, 5).map((s) => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <Link href={`/admin/assignments?submission=${s.id}`} className="font-medium text-[var(--voci-blue)] hover:underline">
-                  {"assignment_title" in s ? String(s.assignment_title) : s.assignment_id}
+                  {(s as { assignment_title?: string; assignment_id: string }).assignment_title ??
+                    `Assignment ${s.assignment_id.slice(0, 8)}…`}
                 </Link>
                 <Badge variant={s.status === "graded" ? "success" : "outline"}>{s.status}</Badge>
               </li>

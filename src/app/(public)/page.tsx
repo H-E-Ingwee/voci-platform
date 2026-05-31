@@ -11,6 +11,12 @@ import { DarkCtaBand } from "@/components/marketing/sections/dark-cta-band";
 import { ValueGrid } from "@/components/marketing/sections/value-grid";
 import { SphereCards } from "@/components/marketing/sections/sphere-cards";
 import { BRAND, COHORT_COPY, SOCIAL_LINKS } from "@/lib/content/brand";
+import { MARKETING_SPHERES } from "@/lib/content/spheres";
+import { COHORT_REPORT } from "@/lib/content/cohort-report";
+import { CURRICULUM_PILLARS } from "@/lib/content/programs-detail";
+import { SITE } from "@/lib/constants";
+import { publicPageMetadata } from "@/lib/seo/metadata";
+import { HOME_VALUES } from "@/lib/content/marketing-values";
 import {
   Sparkles,
   Heart,

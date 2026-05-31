@@ -6,7 +6,7 @@ import { getEventTypeSummary } from "@/lib/content/events";
 describe("isStaff", () => {
   it("returns true for staff roles", () => {
     expect(isStaff("founder")).toBe(true);
-    expect(isStaff("admin")).toBe(true);
+    expect(isStaff("elt")).toBe(true);
     expect(isStaff("cohort_coordinator")).toBe(true);
   });
 
