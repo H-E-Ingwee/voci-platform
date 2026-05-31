@@ -87,7 +87,19 @@ export default async function GrowthPage() {
           )}
           <Card className="mt-6 p-6">
             <p className="text-xs font-bold uppercase text-[var(--voci-blue)]">Assessment history</p>
-            <p className="mt-2 text-sm">{formatDate(assessment.created_at)} — Level {assessment.voice_level}, {assessment.total_score}/40</p>
+            {scoreTrend !== null && (
+              <p className="mt-2 text-sm text-[var(--voci-muted)]">
+                Trend since last assessment: {scoreTrend >= 0 ? "+" : ""}{scoreTrend} points
+              </p>
+            )}
+            <ul className="mt-4 space-y-2">
+              {assessments.map((a) => (
+                <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--voci-light-blue)]/50 px-4 py-2 text-sm">
+                  <span>{formatDate(a.created_at)}</span>
+                  <span className="font-semibold">Level {a.voice_level} · {a.total_score}/40</span>
+                </li>
+              ))}
+            </ul>
           </Card>
         </>
       )}

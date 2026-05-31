@@ -16,6 +16,7 @@ import {
   getAttendanceMap,
 } from "@/lib/data/portal";
 import { Calendar, ClipboardList, MessageSquare, CheckCircle } from "lucide-react";
+import { PortalOnboardingChecklist } from "@/components/portal/portal-onboarding-checklist";
 
 const quickActionClass =
   "inline-flex w-full items-center justify-start gap-2 rounded-lg border-2 border-[var(--voci-blue)] px-5 py-2.5 text-sm font-semibold text-[var(--voci-blue)] transition-colors hover:bg-[var(--voci-blue)] hover:text-white";
@@ -51,6 +52,12 @@ export default async function PortalDashboard() {
       <PageHeader
         title={`Welcome back, ${profile?.full_name.split(" ")[0]}`}
         description={`${cohort.name} — your engagement hub`}
+      />
+
+      <PortalOnboardingChecklist
+        profile={profile!}
+        hasUpcomingSession={Boolean(upcoming)}
+        pendingAssignments={pendingAssignments}
       />
 
       <div className="grid gap-6 lg:grid-cols-3">
