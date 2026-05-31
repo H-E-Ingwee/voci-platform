@@ -120,14 +120,27 @@ export async function getSubmissionsForGrading(): Promise<
   const admin = hasAdminClient() ? createAdminClient() : await createClient();
   const { data: subs, error } = await admin
     .from("submissions")
-    .select("*, assignments(title), profiles(full_name)")
+    .select("*")
     .in("status", ["submitted", "graded"])
     .order("submitted_at", { ascending: false });
   if (error) {
     console.error("[portal] grading submissions:", error.message);
     return [];
   }
-  return (subs ?? []).map((row: Record<string, unknown>) => ({
+  if (!subs?.length) return [];
+
+  const assignmentIds = [...new Set(subs.map((s) => String(s.assignment_id)))];
+  const userIds = [...new Set(subs.map((s) => String(s.user_id)))];
+
+  const [{ data: assignments }, { data: profiles }] = await Promise.all([
+    admin.from("assignments").select("id, title").in("id", assignmentIds),
+    admin.from("profiles").select("id, full_name").in("id", userIds),
+  ]);
+
+  const assignmentMap = new Map((assignments ?? []).map((a) => [String(a.id), String(a.title)]));
+  const profileMap = new Map((profiles ?? []).map((p) => [String(p.id), String(p.full_name)]));
+
+  return subs.map((row) => ({
     id: String(row.id),
     assignment_id: String(row.assignment_id),
     user_id: String(row.user_id),
@@ -138,8 +151,8 @@ export async function getSubmissionsForGrading(): Promise<
     feedback: row.feedback ? String(row.feedback) : undefined,
     submitted_at: row.submitted_at ? String(row.submitted_at) : undefined,
     graded_at: row.graded_at ? String(row.graded_at) : undefined,
-    assignment_title: (row.assignments as { title?: string })?.title,
-    member_name: (row.profiles as { full_name?: string })?.full_name,
+    assignment_title: assignmentMap.get(String(row.assignment_id)),
+    member_name: profileMap.get(String(row.user_id)),
   }));
 }
 
@@ -332,32 +345,42 @@ export async function getImpactMetrics() {
   }
 
   const admin = createAdminClient();
+
+  async function countTable(table: string, filter?: { column: string; value: string }) {
+    let q = admin.from(table).select("*", { count: "exact", head: true });
+    if (filter) q = q.eq(filter.column, filter.value);
+    const { count, error } = await q;
+    if (error) {
+      console.error(`[portal] ${table}:`, error.message);
+      return 0;
+    }
+    return count ?? 0;
+  }
+
   const [
-    { count: members },
-    { count: sessions },
-    { count: applications },
-    { count: pendingApplications },
-    { count: hubPosts },
-    { count: voiceAssessments },
-    { count: partnerInquiries },
-    { count: contactMessages },
+    members,
+    sessions,
+    applications,
+    pendingApplications,
+    hubPosts,
+    voiceAssessments,
+    partnerInquiries,
+    contactMessages,
     { data: attendanceRows },
-    memberProfiles,
   ] = await Promise.all([
-    admin.from("profiles").select("*", { count: "exact", head: true }).eq("role", "member"),
-    admin.from("sessions").select("*", { count: "exact", head: true }),
-    admin.from("applications").select("*", { count: "exact", head: true }),
-    admin.from("applications").select("*", { count: "exact", head: true }).eq("status", "pending"),
-    admin.from("hub_posts").select("*", { count: "exact", head: true }),
-    admin.from("voice_assessments").select("*", { count: "exact", head: true }),
-    admin.from("partner_inquiries").select("*", { count: "exact", head: true }),
-    admin.from("contact_messages").select("*", { count: "exact", head: true }),
+    countTable("profiles", { column: "role", value: "member" }),
+    countTable("sessions"),
+    countTable("applications"),
+    countTable("applications", { column: "status", value: "pending" }),
+    countTable("hub_posts"),
+    countTable("voice_assessments"),
+    countTable("partner_inquiries"),
+    countTable("contact_messages"),
     admin.from("attendance").select("session_id, user_id").eq("status", "present"),
-    admin.from("profiles").select("id").eq("role", "member"),
   ]);
 
-  const memberCount = members ?? 0;
-  const sessionCount = sessions ?? 0;
+  const memberCount = members;
+  const sessionCount = sessions;
   const checkins = attendanceRows?.length ?? 0;
   const avg =
     sessionCount && memberCount ? Math.round((checkins / (sessionCount * memberCount)) * 100) : 0;
@@ -365,12 +388,12 @@ export async function getImpactMetrics() {
   return {
     members: memberCount,
     sessions: sessionCount,
-    applications: applications ?? 0,
-    pendingApplications: pendingApplications ?? 0,
-    hubPosts: hubPosts ?? 0,
-    voiceAssessments: voiceAssessments ?? 0,
-    partnerInquiries: partnerInquiries ?? 0,
-    contactMessages: contactMessages ?? 0,
+    applications: applications,
+    pendingApplications: pendingApplications,
+    hubPosts: hubPosts,
+    voiceAssessments: voiceAssessments,
+    partnerInquiries: partnerInquiries,
+    contactMessages: contactMessages,
     avgAttendance: avg,
     attendanceTier: attendanceTier(avg),
   };
