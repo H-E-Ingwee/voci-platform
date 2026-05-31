@@ -28,7 +28,11 @@ export function AssignmentSubmitForm({
   }
 
   return (
-    <form onSubmit={submit} className="mt-4 space-y-3 border-t pt-4">
+    <form onSubmit={submit} className="mt-4 space-y-4 rounded-[1.75rem] border border-[var(--voci-navy)]/10 bg-[var(--voci-light-blue)] p-5 shadow-sm">
+      <div className="space-y-2">
+        <p className="text-sm font-semibold text-[var(--voci-dark-blue)]">Submit your assignment</p>
+        <p className="text-sm text-[var(--voci-navy)]/70">Add notes, reflection, and a link to your recording.</p>
+      </div>
       <Textarea
         name="content"
         placeholder="Reflection notes or transcript"
@@ -37,13 +41,15 @@ export function AssignmentSubmitForm({
       />
       <Input
         name="file_url"
-        placeholder="Audio/video link (Google Drive, etc.)"
+        placeholder="Audio/video link (Google Drive, YouTube, Google Drive)"
         defaultValue={existing?.file_url}
       />
-      <Button type="submit" size="sm" disabled={pending}>
-        {pending ? "Submitting…" : existing?.status === "submitted" ? "Update submission" : "Submit"}
-      </Button>
-      {msg && <p className="text-sm text-[var(--voci-success)]">{msg}</p>}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" size="sm" disabled={pending}>
+          {pending ? "Submitting…" : existing?.status === "submitted" ? "Update submission" : "Submit assignment"}
+        </Button>
+        {msg && <p className="text-sm text-[var(--voci-success)]">{msg}</p>}
+      </div>
     </form>
   );
 }

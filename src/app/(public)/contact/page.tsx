@@ -49,7 +49,7 @@ export default function ContactPage() {
           <p className="text-center text-[var(--voci-blue)] font-semibold">Thank you — we will respond soon.</p>
         ) : (
           <form
-            className="space-y-4 rounded-2xl bg-[var(--voci-light-blue)] p-8"
+            className="space-y-4 rounded-[2rem] bg-white p-8 shadow-lg"
             onSubmit={(e) => {
               e.preventDefault();
               setSent(true);

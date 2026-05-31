@@ -23,7 +23,7 @@ export function VoiceAssessmentForm({ members }: { members: { id: string; name: 
 
   return (
     <form
-      className="mt-6 space-y-4 rounded-xl bg-white/10 p-6"
+      className="mt-6 space-y-4 rounded-[1.75rem] border border-[var(--voci-navy)]/10 bg-[var(--voci-light-blue)] p-6 shadow-sm"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
