@@ -35,7 +35,7 @@ export function AssignmentSubmitForm({
   }
 
   return (
-    <form onSubmit={submit} className="mt-4 space-y-4 rounded-[1.75rem] border border-[var(--voci-navy)]/10 bg-[var(--voci-light-blue)] p-5 shadow-sm">
+    <form onSubmit={submit} className="mt-4 space-y-4 rounded-2xl border border-[var(--voci-border)] bg-[var(--voci-light-blue)] p-5" encType="multipart/form-data">
       <div className="space-y-2">
         <p className="text-sm font-semibold text-[var(--voci-dark-blue)]">Submit your assignment</p>
         <p className="text-sm text-[var(--voci-navy)]/70">Add notes, reflection, and a link to your recording.</p>
@@ -48,9 +48,10 @@ export function AssignmentSubmitForm({
       />
       <Input
         name="file_url"
-        placeholder="Audio/video link (Google Drive, YouTube, Google Drive)"
+        placeholder="Or paste audio/video link"
         defaultValue={existing?.file_url}
       />
+      <Input name="file" type="file" accept="audio/*,video/*,.mp3,.mp4,.wav,.webm" />
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" size="sm" disabled={pending}>
           {pending ? "Submitting…" : existing?.status === "submitted" ? "Update submission" : "Submit assignment"}

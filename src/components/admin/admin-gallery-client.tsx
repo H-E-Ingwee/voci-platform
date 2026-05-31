@@ -38,11 +38,11 @@ export function AdminGalleryClient({ items }: { items: GalleryItem[] }) {
     const fd = new FormData(e.currentTarget);
     start(async () => {
       const res = await saveGalleryItemAction(fd);
-      if (res.success) {
+      if ("success" in res && res.success) {
         showToast("Gallery item saved", "success");
         window.location.reload();
       } else {
-        showToast(res.error ?? "Error", "error");
+        showToast("error" in res ? res.error ?? "Error" : "Error", "error");
       }
     });
   }
@@ -92,7 +92,7 @@ export function AdminGalleryClient({ items }: { items: GalleryItem[] }) {
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <FormCard className="max-h-[90vh] w-full max-w-lg overflow-y-auto bg-white">
-            <form onSubmit={save} className="space-y-4">
+            <form onSubmit={save} className="space-y-4" encType="multipart/form-data">
               <input type="hidden" name="id" value={editing.id} />
               <FormField label="Title" required>
                 <Input name="title" defaultValue={editing.title} required />
@@ -107,8 +107,11 @@ export function AdminGalleryClient({ items }: { items: GalleryItem[] }) {
                   ))}
                 </Select>
               </FormField>
-              <FormField label="Image URL" required>
-                <Input name="imageUrl" defaultValue={editing.imageUrl} placeholder="https://..." required />
+              <FormField label="Image URL (or upload)">
+                <Input name="imageUrl" defaultValue={editing.imageUrl} placeholder="https://..." />
+              </FormField>
+              <FormField label="Upload image">
+                <Input name="image_file" type="file" accept="image/*" />
               </FormField>
               <FormField label="Caption">
                 <Textarea name="caption" defaultValue={editing.caption} rows={2} />

@@ -11,6 +11,11 @@ import {
   Mic,
   BarChart3,
   ImageIcon,
+  Handshake,
+  Users,
+  Megaphone,
+  MessageSquareQuote,
+  ScrollText,
   LogOut,
   Menu,
   X,
@@ -28,6 +33,11 @@ const adminLinks = [
   { href: "/admin/assignments", label: "Grading", icon: ClipboardCheck },
   { href: "/admin/voice-levels", label: "Voice Levels", icon: Mic },
   { href: "/admin/gallery", label: "Gallery", icon: ImageIcon },
+  { href: "/admin/partners", label: "Partners", icon: Handshake },
+  { href: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote },
+  { href: "/admin/members", label: "Members", icon: Users },
+  { href: "/admin/announcements", label: "Announcements", icon: Megaphone },
+  { href: "/admin/audit", label: "Audit Log", icon: ScrollText },
   { href: "/admin/impact", label: "Impact", icon: BarChart3 },
 ];
 

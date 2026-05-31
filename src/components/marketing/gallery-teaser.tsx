@@ -4,8 +4,8 @@ import { getFeaturedGallery } from "@/lib/content/gallery";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 
-export function GalleryTeaser() {
-  const items = getFeaturedGallery(4);
+export async function GalleryTeaser() {
+  const items = await getFeaturedGallery(4);
 
   return (
     <div>

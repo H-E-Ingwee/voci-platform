@@ -13,6 +13,7 @@ import type {
 import { scoreToVoiceLevel } from "./types";
 import { generateRef } from "./utils";
 import { GALLERY_ITEMS, type GalleryItem } from "./content/gallery-data";
+import { PARTNERS, type PartnerRecord } from "./content/partner-data";
 
 const COHORT_ID = "b0000000-0000-4000-8000-000000000001";
 
@@ -98,6 +99,7 @@ export const demoStore = {
     },
   ] as VoiceAssessment[],
   galleryItems: [...GALLERY_ITEMS] as GalleryItem[],
+  partners: [...PARTNERS] as PartnerRecord[],
   attendance: new Map<string, Set<string>>(),
   announcements: [
     {
@@ -202,4 +204,15 @@ export function upsertGalleryItem(item: GalleryItem) {
 
 export function deleteGalleryItem(id: string) {
   demoStore.galleryItems = demoStore.galleryItems.filter((g) => g.id !== id);
+}
+
+export function upsertPartner(item: PartnerRecord) {
+  const idx = demoStore.partners.findIndex((p) => p.id === item.id);
+  if (idx >= 0) demoStore.partners[idx] = item;
+  else demoStore.partners.unshift({ ...item, id: item.id || uid() });
+  return item;
+}
+
+export function deletePartner(id: string) {
+  demoStore.partners = demoStore.partners.filter((p) => p.id !== id);
 }

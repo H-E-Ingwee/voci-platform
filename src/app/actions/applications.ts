@@ -2,10 +2,18 @@
 
 import { createApplication } from "@/lib/demo-store";
 import { isDemoMode } from "@/lib/config";
+import { createAdminClient, hasAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+import { getCurrentProfile } from "@/lib/auth";
+import { generateRef } from "@/lib/utils";
+import { sendApplicationDecision } from "@/lib/email";
+import { logAudit } from "@/lib/data/audit";
+import { revalidatePath } from "next/cache";
+import { COHORT_ID } from "@/lib/data/portal";
 
 export async function submitApplicationAction(formData: FormData) {
   const data = {
-    cohort_id: "b0000000-0000-4000-8000-000000000001",
+    cohort_id: COHORT_ID,
     full_name: String(formData.get("full_name")),
     email: String(formData.get("email")),
     phone: String(formData.get("phone")),
@@ -30,10 +38,17 @@ export async function submitApplicationAction(formData: FormData) {
     return { success: true, ref: app.ref_code };
   }
 
-  return { error: "Configure Supabase or enable demo mode." };
+  const supabase = await createClient();
+  const ref_code = generateRef("VOCI/MEM/APP");
+  const { error } = await supabase.from("applications").insert({ ...data, ref_code });
+  if (error) return { error: error.message };
+  return { success: true, ref: ref_code };
 }
 
 export async function reviewApplicationAction(formData: FormData) {
+  const profile = await getCurrentProfile();
+  if (!profile) return { error: "Unauthorized" };
+
   const id = String(formData.get("id"));
   const status = String(formData.get("status")) as "approved" | "declined" | "waitlisted";
   const notes = String(formData.get("notes") || "");
@@ -45,10 +60,52 @@ export async function reviewApplicationAction(formData: FormData) {
       app.status = status;
       app.review_notes = notes;
       app.reviewed_at = new Date().toISOString();
-      const { sendApplicationDecision } = await import("@/lib/email");
       await sendApplicationDecision(app.email, app.full_name, status, app.ref_code);
     }
+    revalidatePath("/admin/applications");
     return { success: true };
   }
-  return { error: "Configure Supabase." };
+
+  if (!hasAdminClient()) return { error: "Supabase not configured." };
+  const admin = createAdminClient();
+  const { data: app } = await admin.from("applications").select("*").eq("id", id).single();
+  if (!app) return { error: "Application not found." };
+
+  await admin
+    .from("applications")
+    .update({
+      status,
+      review_notes: notes,
+      reviewed_at: new Date().toISOString(),
+      reviewed_by: profile.id,
+    })
+    .eq("id", id);
+
+  if (status === "approved") {
+    const { data: invite, error: inviteErr } = await admin.auth.admin.inviteUserByEmail(app.email, {
+      data: { full_name: app.full_name, role: "member" },
+    });
+    if (!inviteErr && invite?.user) {
+      await admin.from("profiles").upsert({
+        id: invite.user.id,
+        email: app.email,
+        full_name: app.full_name,
+        role: "member",
+        sphere: app.sphere,
+        phone: app.phone,
+      });
+      if (app.cohort_id) {
+        await admin.from("memberships").upsert({
+          user_id: invite.user.id,
+          cohort_id: app.cohort_id,
+          status: "active",
+        });
+      }
+    }
+  }
+
+  await sendApplicationDecision(app.email, app.full_name, status, app.ref_code);
+  await logAudit(profile.id, "review", "application", id, { status });
+  revalidatePath("/admin/applications");
+  return { success: true };
 }

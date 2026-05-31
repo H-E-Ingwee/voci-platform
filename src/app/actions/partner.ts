@@ -2,6 +2,7 @@
 
 import { createPartnerInquiry } from "@/lib/demo-store";
 import { isDemoMode } from "@/lib/config";
+import { createClient } from "@/lib/supabase/server";
 
 export async function submitPartnerAction(formData: FormData) {
   const data = {
@@ -23,5 +24,9 @@ export async function submitPartnerAction(formData: FormData) {
     createPartnerInquiry(data);
     return { success: true };
   }
-  return { error: "Configure Supabase or enable demo mode." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("partner_inquiries").insert(data);
+  if (error) return { error: error.message };
+  return { success: true };
 }

@@ -3,6 +3,9 @@
 import { getCurrentProfile } from "@/lib/auth";
 import { isDemoMode } from "@/lib/config";
 import { demoStore } from "@/lib/demo-store";
+import { createClient } from "@/lib/supabase/server";
+import { uploadPublicFile } from "@/lib/storage";
+import { isStaff } from "@/lib/types";
 
 export async function submitAssignmentAction(formData: FormData) {
   const profile = await getCurrentProfile();
@@ -10,7 +13,14 @@ export async function submitAssignmentAction(formData: FormData) {
 
   const assignmentId = String(formData.get("assignment_id"));
   const content = String(formData.get("content") || "");
-  const fileUrl = String(formData.get("file_url") || "");
+  let fileUrl = String(formData.get("file_url") || "") || undefined;
+  const file = formData.get("file") as File | null;
+
+  if (file && file.size > 0) {
+    const upload = await uploadPublicFile("submissions", `${profile.id}/${assignmentId}/${file.name}`, file);
+    if (upload.url) fileUrl = upload.url;
+    else if (upload.error && !fileUrl) return { error: upload.error };
+  }
 
   if (isDemoMode) {
     const existing = demoStore.submissions.find(
@@ -28,16 +38,33 @@ export async function submitAssignmentAction(formData: FormData) {
         user_id: profile.id,
         status: "submitted",
         content_text: content,
-        file_url: fileUrl || undefined,
+        file_url: fileUrl,
         submitted_at: new Date().toISOString(),
       });
     }
     return { success: true };
   }
-  return { error: "Configure Supabase." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("submissions").upsert(
+    {
+      assignment_id: assignmentId,
+      user_id: profile.id,
+      content_text: content,
+      file_url: fileUrl,
+      status: "submitted",
+      submitted_at: new Date().toISOString(),
+    },
+    { onConflict: "assignment_id,user_id" }
+  );
+  if (error) return { error: error.message };
+  return { success: true };
 }
 
 export async function gradeSubmissionAction(formData: FormData) {
+  const profile = await getCurrentProfile();
+  if (!profile || !isStaff(profile.role)) return { error: "Unauthorized" };
+
   const id = String(formData.get("id"));
   const grade = parseFloat(String(formData.get("grade")));
   const feedback = String(formData.get("feedback") || "");
@@ -52,5 +79,18 @@ export async function gradeSubmissionAction(formData: FormData) {
     }
     return { success: true };
   }
-  return { error: "Configure Supabase." };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("submissions")
+    .update({
+      grade,
+      feedback,
+      status: "graded",
+      graded_at: new Date().toISOString(),
+      graded_by: profile.id,
+    })
+    .eq("id", id);
+  if (error) return { error: error.message };
+  return { success: true };
 }

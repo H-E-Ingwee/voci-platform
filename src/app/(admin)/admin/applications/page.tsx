@@ -1,9 +1,9 @@
-import { demoStore } from "@/lib/demo-store";
+import { getApplications } from "@/lib/data/portal";
 import { Card } from "@/components/ui/card";
 import { ApplicationReviewForm } from "@/components/admin/application-review";
 
-export default function AdminApplicationsPage() {
-  const apps = demoStore.applications;
+export default async function AdminApplicationsPage() {
+  const apps = await getApplications();
 
   return (
     <div>
@@ -15,7 +15,7 @@ export default function AdminApplicationsPage() {
       ) : (
         <div className="mt-8 space-y-4">
           {apps.map((a) => (
-            <Card key={a.id} className="bg-white text-[var(--voci-navy)]">
+            <Card key={a.id} className="bg-white text-[var(--voci-dark-blue)]">
               <div className="flex flex-wrap justify-between gap-2">
                 <div>
                   <p className="font-semibold">{a.full_name}</p>
@@ -28,8 +28,8 @@ export default function AdminApplicationsPage() {
                 }`}>{a.status}</span>
               </div>
               <p className="mt-3 text-sm"><strong>Sphere:</strong> {a.sphere}</p>
-              <p className="mt-1 text-sm">{a.why_voci}</p>
-              {a.status === "pending" && <ApplicationReviewForm id={a.id} />}
+              <p className="mt-1 text-sm"><strong>Why VOCI:</strong> {a.why_voci}</p>
+              <ApplicationReviewForm id={a.id} />
             </Card>
           ))}
         </div>

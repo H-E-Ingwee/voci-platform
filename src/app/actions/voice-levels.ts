@@ -3,9 +3,9 @@
 import { getCurrentProfile } from "@/lib/auth";
 import { isDemoMode } from "@/lib/config";
 import { createVoiceAssessment } from "@/lib/demo-store";
-import { isStaff } from "@/lib/types";
-
-const COHORT_ID = "b0000000-0000-4000-8000-000000000001";
+import { isStaff, scoreToVoiceLevel } from "@/lib/types";
+import { createClient } from "@/lib/supabase/server";
+import { COHORT_ID } from "@/lib/data/portal";
 
 export async function createVoiceAssessmentAction(formData: FormData) {
   const profile = await getCurrentProfile();
@@ -41,5 +41,20 @@ export async function createVoiceAssessmentAction(formData: FormData) {
     });
     return { success: true, level: assessment.voice_level, total: assessment.total_score };
   }
-  return { error: "Configure Supabase." };
+
+  const total = Object.values(scores).reduce((a, b) => a + b, 0);
+  const supabase = await createClient();
+  const { error } = await supabase.from("voice_assessments").insert({
+    user_id: userId,
+    cohort_id: COHORT_ID,
+    assessor_id: profile.id,
+    ...scores,
+    total_score: total,
+    voice_level: scoreToVoiceLevel(total),
+    narrative,
+    next_steps: nextSteps,
+    next_assessment_date: nextDate || null,
+  });
+  if (error) return { error: error.message };
+  return { success: true, level: scoreToVoiceLevel(total), total };
 }

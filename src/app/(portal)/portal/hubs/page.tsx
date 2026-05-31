@@ -1,14 +1,16 @@
 import Link from "next/link";
-import { demoStore } from "@/lib/demo-store";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
+import { getHubs } from "@/lib/data/portal";
 
-export default function HubsPage() {
+export default async function HubsPage() {
+  const hubs = await getHubs();
+
   return (
     <div>
       <PageHeader title="VOCI Hubs" description="Four hubs for depth beyond formal sessions." />
       <div className="grid gap-4 sm:grid-cols-2">
-        {demoStore.hubs.map((h) => (
+        {hubs.map((h) => (
           <Link key={h.id} href={`/portal/hubs/${h.slug}`}>
             <Card className="h-full transition hover:-translate-y-0.5 hover:shadow-lg">
               <span className="text-3xl">{h.icon}</span>

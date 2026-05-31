@@ -3,6 +3,7 @@
 import { getCurrentProfile } from "@/lib/auth";
 import { isDemoMode } from "@/lib/config";
 import { demoStore } from "@/lib/demo-store";
+import { createClient } from "@/lib/supabase/server";
 
 export async function createHubPostAction(formData: FormData) {
   const profile = await getCurrentProfile();
@@ -26,5 +27,14 @@ export async function createHubPostAction(formData: FormData) {
     });
     return { success: true };
   }
-  return { error: "Configure Supabase." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("hub_posts").insert({
+    hub_id: hubId,
+    author_id: profile.id,
+    title: title || null,
+    body,
+  });
+  if (error) return { error: error.message };
+  return { success: true };
 }

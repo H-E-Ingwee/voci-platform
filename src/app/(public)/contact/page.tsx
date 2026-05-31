@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { FormCard } from "@/components/ui/form-card";
 import { FormField } from "@/components/ui/form-field";
 import { Select } from "@/components/ui/select";
+import { submitContactAction } from "@/app/actions/contact";
 import { showToast } from "@/components/ui/toast";
 
 const SUBJECTS = [
@@ -72,10 +73,16 @@ export default function ContactPage() {
             <FormCard>
               <form
                 className="space-y-4"
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
-                  setSent(true);
-                  showToast("Message sent!", "success");
+                  const fd = new FormData(e.currentTarget);
+                  const res = await submitContactAction(fd);
+                  if (res.success) {
+                    setSent(true);
+                    showToast("Message sent!", "success");
+                  } else {
+                    showToast(res.error ?? "Failed", "error");
+                  }
                 }}
               >
                 <div className="grid gap-4 sm:grid-cols-2">
