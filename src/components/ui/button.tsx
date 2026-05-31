@@ -6,7 +6,7 @@ import { ButtonHTMLAttributes, forwardRef, useState, MouseEvent } from "react";
 type Variant = "primary" | "secondary" | "outline" | "ghost" | "danger";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-[var(--voci-blue)] text-white hover:bg-[#0069d9] font-semibold transition-all duration-200",
+  primary: "bg-gradient-to-r from-[var(--voci-blue)] to-[var(--voci-gold)] text-white font-semibold shadow-md hover:scale-[1.01] transition-transform duration-200",
   secondary: "bg-[var(--voci-dark-blue)] text-white hover:opacity-90 transition-opacity duration-200",
   outline: "border-2 border-[var(--voci-blue)] text-[var(--voci-blue)] hover:bg-[var(--voci-blue)] hover:text-white transition-colors duration-200",
   ghost: "text-[var(--voci-dark-blue)] hover:bg-[var(--voci-light-blue)] transition-colors duration-200",

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SPHERES } from "@/lib/types";
+import FormSection from "@/components/ui/form-section";
 
 export default function ApplyPage() {
   const [result, setResult] = useState<{ success?: boolean; ref?: string; error?: string } | null>(null);
@@ -40,7 +41,7 @@ export default function ApplyPage() {
       <form onSubmit={handleSubmit} className="mt-8 space-y-8 rounded-[2rem] bg-white p-8 shadow-lg">
         <div className="grid gap-6 md:grid-cols-2">
           <div className="space-y-5">
-            <p className="text-lg font-semibold text-[var(--voci-dark-blue)]">Tell us about you</p>
+            <FormSection title="Tell us about you" subtitle="Basic contact and occupation details" />
             <Input name="full_name" placeholder="Full name *" required />
             <Input name="email" type="email" placeholder="Email *" required />
             <Input name="phone" placeholder="Phone (e.g. +254...) *" required />
@@ -52,12 +53,7 @@ export default function ApplyPage() {
           </div>
 
           <div className="space-y-5">
-            <div>
-              <p className="text-lg font-semibold text-[var(--voci-dark-blue)]">Your background & goals</p>
-              <p className="mt-2 text-sm text-[var(--voci-navy)]/70">
-                Share a short professional bio and what you want to achieve with VOCI.
-              </p>
-            </div>
+            <FormSection title="Your background & goals" subtitle="Share a short bio and your objectives with VOCI" />
             <div>
               <label className="text-sm font-medium">Short bio (one paragraph)</label>
               <Textarea name="background" rows={3} className="mt-1" />

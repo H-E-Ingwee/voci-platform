@@ -5,6 +5,7 @@ import { submitPartnerAction } from "@/app/actions/partner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import FormSection from "@/components/ui/form-section";
 
 export default function PartnerPage() {
   const [done, setDone] = useState(false);
@@ -36,6 +37,7 @@ export default function PartnerPage() {
         Institutions, CBOs, corporates, and young professional networks — build transformative impact together.
       </p>
       <form onSubmit={handleSubmit} className="mt-8 space-y-6 rounded-[2rem] bg-white p-8 shadow-lg">
+        <FormSection title="Partner inquiry" subtitle="Tell us about your organisation and partnership interest" />
         <div className="grid gap-4 sm:grid-cols-2">
           <Input name="org_name" placeholder="Organisation name *" required />
           <Input name="contact_name" placeholder="Contact name *" required />
