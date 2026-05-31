@@ -37,7 +37,42 @@ export default function ProgramsPage() {
       <PageHero
         title="Transformative Programs"
         subtitle="Five expansion sectors united by three core pillars — campus cohort to global partnerships."
-      />
+      >
+        <div className="mt-10 flex flex-wrap justify-center gap-4">
+          <Link href="/apply">
+            <Button size="lg" className="btn-pill px-8 bg-[var(--voci-gold)] text-[var(--voci-dark-blue)] hover:bg-white">
+              Apply for Cohort 2
+            </Button>
+          </Link>
+          <Link href="/partner">
+            <Button variant="outline" size="lg" className="btn-pill px-8 border-white text-white hover:bg-white hover:text-[var(--voci-dark-blue)]">
+              Partner with us
+            </Button>
+          </Link>
+        </div>
+      </PageHero>
+
+      <section className="py-12 bg-[var(--voci-blue)]/5">
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="rounded-3xl bg-white p-6 shadow-lg border border-[var(--voci-blue)]/10">
+              <p className="text-sm uppercase tracking-[0.2em] text-[var(--voci-gold)] font-semibold mb-3">Core Pillars</p>
+              <p className="font-display text-3xl font-bold text-[var(--voci-dark-blue)]">3</p>
+              <p className="mt-3 text-[var(--voci-gray-text)]">Communication, branding, and principled leadership for every learning journey.</p>
+            </div>
+            <div className="rounded-3xl bg-white p-6 shadow-lg border border-[var(--voci-blue)]/10">
+              <p className="text-sm uppercase tracking-[0.2em] text-[var(--voci-gold)] font-semibold mb-3">Program Sectors</p>
+              <p className="font-display text-3xl font-bold text-[var(--voci-dark-blue)]">5</p>
+              <p className="mt-3 text-[var(--voci-gray-text)]">Campus cohorts, community impact, policy advocacy, creative entrepreneurship, and executive influence.</p>
+            </div>
+            <div className="rounded-3xl bg-white p-6 shadow-lg border border-[var(--voci-blue)]/10">
+              <p className="text-sm uppercase tracking-[0.2em] text-[var(--voci-gold)] font-semibold mb-3">Partner-ready</p>
+              <p className="font-display text-3xl font-bold text-[var(--voci-dark-blue)]">Tailored</p>
+              <p className="mt-3 text-[var(--voci-gray-text)]">Flexible delivery for schools, organizations, churches, and youth networks.</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Explore the Pillars Section */}
       <section className="py-20 bg-gradient-to-b from-[var(--voci-light-blue)]/50 to-white">

@@ -108,7 +108,43 @@ export default function ImpactPage() {
         title="Impact & Outcomes"
         subtitle={`${COHORT_REPORT.cohort} · ${COHORT_REPORT.campus}`}
         image={BRAND.aboutImage}
-      />
+      >
+        <div className="mt-10 flex flex-wrap justify-center gap-4">
+          <Link href="/programs">
+            <Button size="lg" className="btn-pill px-8 bg-[var(--voci-gold)] text-[var(--voci-dark-blue)] hover:bg-white">
+              Explore Programs
+            </Button>
+          </Link>
+          <Link href="/apply">
+            <Button variant="outline" size="lg" className="btn-pill px-8 border-white text-white hover:bg-white hover:text-[var(--voci-dark-blue)]">
+              Join a cohort
+            </Button>
+          </Link>
+        </div>
+      </PageHero>
+
+      <section className="py-12 bg-[var(--voci-light-blue)]/30">
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="grid gap-4 md:grid-cols-4">
+            {impactMetrics.map((metric, idx) => {
+              const Icon = metric.icon;
+              return (
+                <div
+                  key={metric.label}
+                  className="rounded-3xl bg-white p-6 shadow-lg border border-[var(--voci-blue)]/10"
+                  style={{ animationDelay: `${idx * 0.05}s` }}
+                >
+                  <div className="inline-flex items-center justify-center rounded-2xl bg-[var(--voci-blue)]/10 p-3 mb-4 text-[var(--voci-blue)]">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <p className="font-display text-3xl font-bold text-[var(--voci-dark-blue)]">{metric.value}</p>
+                  <p className="mt-2 font-semibold text-[var(--voci-dark-blue)]">{metric.label}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       {/* Key Metrics */}
       <section className="py-20 bg-white">

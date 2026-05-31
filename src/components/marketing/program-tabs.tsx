@@ -5,9 +5,14 @@ import Link from "next/link";
 import { CURRICULUM_PILLARS, EXPANSION_PROGRAMS } from "@/lib/content/programs-detail";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { CheckCircle, ArrowRight } from "lucide-react";
+import { CheckCircle, ArrowRight, Megaphone, Award, Crown } from "lucide-react";
 
 const TAB_ORDER = ["communication", "branding", "leadership"] as const;
+const TAB_ICONS = {
+  communication: Megaphone,
+  branding: Award,
+  leadership: Crown,
+};
 
 export function ProgramTabs() {
   const [activeTab, setActiveTab] = useState<typeof TAB_ORDER[number]>("communication");
@@ -21,20 +26,26 @@ export function ProgramTabs() {
 
   return (
     <div className="rounded-[2rem] border border-[var(--voci-dark-blue)]/10 bg-gradient-to-br from-white to-[var(--voci-light-blue)] p-6 shadow-xl">
-      <div className="flex flex-wrap gap-3 justify-center">
+      <div role="tablist" className="flex flex-wrap gap-3 justify-center">
         {TAB_ORDER.map((tab) => {
           const pillar = CURRICULUM_PILLARS.find((item) => item.id === tab)!;
+          const Icon = TAB_ICONS[tab]!;
           return (
             <button
               key={tab}
+              id={`tab-${tab}-button`}
+              role="tab"
+              aria-selected={activeTab === tab}
+              aria-controls={`tab-${tab}`}
               type="button"
               onClick={() => setActiveTab(tab)}
-              className={`rounded-full px-5 py-2 text-sm font-semibold transition-all duration-200 ${
+              className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition-all duration-200 ${
                 activeTab === tab
                   ? "bg-[var(--voci-dark-blue)] text-white shadow-lg"
                   : "bg-white text-[var(--voci-dark-blue)] border border-[var(--voci-dark-blue)]/10 hover:bg-[var(--voci-blue)]/10"
               }`}
             >
+              <Icon className="w-4 h-4" />
               {pillar.title}
             </button>
           );
@@ -43,7 +54,7 @@ export function ProgramTabs() {
 
       <div className="mt-10 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="space-y-6">
-          <Card className="border-[var(--voci-dark-blue)]/10 bg-white p-8">
+          <Card id={`tab-${activeTab}`} role="tabpanel" aria-labelledby={`tab-${activeTab}-button`} className="border-[var(--voci-dark-blue)]/10 bg-white p-8">
             <span className="inline-flex items-center gap-2 rounded-full bg-[var(--voci-blue)]/10 px-4 py-2 text-sm font-semibold text-[var(--voci-blue)]">
               <CheckCircle className="w-4 h-4" />
               Active Focus
