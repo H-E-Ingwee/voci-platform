@@ -11,12 +11,22 @@ export async function getPublicResources(): Promise<ResourceItem[]> {
         resource_type: "Worksheet",
         pillar: "Foundation",
         url: "#",
+        audience: "public" as const,
       },
       {
         id: "pub-2",
         title: "VOCI Policy Framework (excerpt)",
         resource_type: "Policy",
         pillar: "Foundation",
+        audience: "public" as const,
+      },
+      {
+        id: "pub-3",
+        title: "Communication Pillar Overview",
+        resource_type: "Guide",
+        pillar: "Communication",
+        description: "Overview of the Effective Communication curriculum pillar.",
+        audience: "public" as const,
       },
     ];
   }

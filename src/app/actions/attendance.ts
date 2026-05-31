@@ -7,6 +7,7 @@ import { demoStore } from "@/lib/demo-store";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, hasAdminClient } from "@/lib/supabase/admin";
 import { isStaff } from "@/lib/types";
+import { logAudit } from "@/lib/data/audit";
 
 export async function checkInSessionAction(sessionId: string) {
   const profile = await getCurrentProfile();
@@ -74,6 +75,7 @@ export async function markAttendanceAction(formData: FormData) {
       .eq("user_id", userId);
     if (error) return { error: error.message };
   }
+  await logAudit(profile.id, "mark_attendance", "session", sessionId, { userId, status });
   revalidatePath("/admin/attendance");
   revalidatePath("/admin/impact");
   return { success: true };

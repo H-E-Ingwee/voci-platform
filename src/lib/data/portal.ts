@@ -165,7 +165,7 @@ export async function getHubs(): Promise<Hub[]> {
   return (data as Hub[]) ?? [];
 }
 
-export async function getHubPosts(hubId?: string): Promise<HubPost[]> {
+export async function getHubPosts(hubId?: string, options?: { includeHidden?: boolean }): Promise<HubPost[]> {
   if (isDemoMode) {
     if (hubId) return demoStore.hubPosts.filter((p) => p.hub_id === hubId);
     return [...demoStore.hubPosts];
@@ -173,6 +173,7 @@ export async function getHubPosts(hubId?: string): Promise<HubPost[]> {
   const supabase = await createClient();
   let q = supabase.from("hub_posts").select("*, profiles(full_name)").order("created_at", { ascending: false });
   if (hubId) q = q.eq("hub_id", hubId);
+  if (!options?.includeHidden) q = q.neq("status", "hidden");
   const { data, error } = await q;
   if (error) console.error("[portal] hub_posts:", error.message);
   return (data ?? []).map((row: Record<string, unknown>) => ({
@@ -493,6 +494,7 @@ export async function getResources(): Promise<ResourceItem[]> {
       url: r.url ? String(r.url) : undefined,
       file_path: r.file_path ? String(r.file_path) : undefined,
       session_id: r.session_id ? String(r.session_id) : undefined,
+      audience: r.audience === "public" ? "public" : "members",
     }));
   }
   const fallback = await scopedAdminRead<Record<string, unknown>>("resources", { column: "created_at", ascending: false });
@@ -505,6 +507,7 @@ export async function getResources(): Promise<ResourceItem[]> {
     url: r.url ? String(r.url) : undefined,
     file_path: r.file_path ? String(r.file_path) : undefined,
     session_id: r.session_id ? String(r.session_id) : undefined,
+    audience: r.audience === "public" ? "public" : "members",
   }));
 }
 

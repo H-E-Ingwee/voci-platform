@@ -43,7 +43,7 @@ CROSS JOIN (
     ('VOCI Policy Framework (excerpt)', 'Foundation', 'Policy', 'Public excerpt of the VOCI constitution and membership expectations.', '#'),
     ('Communication Pillar Overview', 'Communication', 'Guide', 'Overview of the Effective Communication curriculum pillar.', '#')
 ) AS v(title, pillar, resource_type, description, url)
-WHERE c.slug = 'cohort-1-foundation'
+WHERE c.slug = 'mut-cohort-1'
 AND NOT EXISTS (
   SELECT 1 FROM resources r
   WHERE r.cohort_id = c.id AND r.title = v.title AND r.audience = 'public'

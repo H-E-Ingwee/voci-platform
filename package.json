@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
     "setup:admin": "node scripts/bootstrap-admin.mjs",
     "setup:production": "node scripts/setup-production.mjs",
     "setup:migrations": "node scripts/apply-migrations.mjs"
@@ -32,6 +34,7 @@
     "eslint-config-next": "16.2.6",
     "postgres": "^3.4.9",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.4"
   }
 }
