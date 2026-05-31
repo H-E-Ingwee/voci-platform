@@ -1,19 +1,31 @@
 "use client";
 
 import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { createSessionAction } from "@/app/actions/sessions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { showToast } from "@/components/ui/toast";
 
 export function CreateSessionForm() {
   const [pending, start] = useTransition();
+  const router = useRouter();
 
   return (
     <form
       className="mt-6 grid gap-3 rounded-xl bg-white/10 p-4 md:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
-        start(() => { void createSessionAction(new FormData(e.currentTarget)); });
+        start(async () => {
+          const res = await createSessionAction(new FormData(e.currentTarget));
+          if (res.success) {
+            showToast("Session created", "success");
+            (e.target as HTMLFormElement).reset();
+            router.refresh();
+          } else {
+            showToast(res.error ?? "Failed to create session", "error");
+          }
+        });
       }}
     >
       <Input name="title" placeholder="Session title" required className="bg-white text-[var(--voci-navy)]" />

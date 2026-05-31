@@ -22,6 +22,6 @@ export async function submitContactAction(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.from("contact_messages").insert(row);
   if (error) return { error: error.message };
-  revalidatePath("/admin/contact");
+  revalidatePath("/admin/messages");
   return { success: true };
 }

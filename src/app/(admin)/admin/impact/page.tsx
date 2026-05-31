@@ -1,14 +1,9 @@
 import Link from "next/link";
-import { demoStore } from "@/lib/demo-store";
+import { getImpactMetrics } from "@/lib/data/portal";
 import { Card } from "@/components/ui/card";
-import { attendanceTier } from "@/lib/types";
 
-export default function AdminImpactPage() {
-  let checkins = 0;
-  demoStore.attendance.forEach((s) => { checkins += s.size; });
-  const sessions = demoStore.sessions.length;
-  const members = [...demoStore.profiles.values()].filter((p) => p.role === "member").length;
-  const avg = sessions && members ? Math.round((checkins / (sessions * members)) * 100) : 0;
+export default async function AdminImpactPage() {
+  const metrics = await getImpactMetrics();
 
   return (
     <div>
@@ -16,29 +11,37 @@ export default function AdminImpactPage() {
       <p className="mt-2 opacity-80">Export metrics for Progress & Impact reports</p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Card className="bg-white/10 border-white/10 text-white">
-          <p className="text-3xl font-bold">{members}</p>
-          <p className="text-sm opacity-80">Active members (demo)</p>
+        <Card className="border-white/10 bg-white/10 text-white">
+          <p className="text-3xl font-bold">{metrics.members}</p>
+          <p className="text-sm opacity-80">Active members</p>
         </Card>
-        <Card className="bg-white/10 border-white/10 text-white">
-          <p className="text-3xl font-bold">{sessions}</p>
+        <Card className="border-white/10 bg-white/10 text-white">
+          <p className="text-3xl font-bold">{metrics.sessions}</p>
           <p className="text-sm opacity-80">Sessions delivered</p>
         </Card>
-        <Card className="bg-white/10 border-white/10 text-white">
-          <p className="text-3xl font-bold">{avg}%</p>
-          <p className="text-sm opacity-80">Avg attendance · {attendanceTier(avg)}</p>
+        <Card className="border-white/10 bg-white/10 text-white">
+          <p className="text-3xl font-bold">{metrics.avgAttendance}%</p>
+          <p className="text-sm opacity-80">Avg attendance · {metrics.attendanceTier}</p>
         </Card>
-        <Card className="bg-white/10 border-white/10 text-white">
-          <p className="text-3xl font-bold">{demoStore.hubPosts.length}</p>
+        <Card className="border-white/10 bg-white/10 text-white">
+          <p className="text-3xl font-bold">{metrics.hubPosts}</p>
           <p className="text-sm opacity-80">Hub posts</p>
         </Card>
-        <Card className="bg-white/10 border-white/10 text-white">
-          <p className="text-3xl font-bold">{demoStore.voiceAssessments.length}</p>
+        <Card className="border-white/10 bg-white/10 text-white">
+          <p className="text-3xl font-bold">{metrics.voiceAssessments}</p>
           <p className="text-sm opacity-80">Voice assessments</p>
         </Card>
-        <Card className="bg-white/10 border-white/10 text-white">
-          <p className="text-3xl font-bold">{demoStore.applications.length}</p>
-          <p className="text-sm opacity-80">Applications total</p>
+        <Card className="border-white/10 bg-white/10 text-white">
+          <p className="text-3xl font-bold">{metrics.applications}</p>
+          <p className="text-sm opacity-80">Applications ({metrics.pendingApplications} pending)</p>
+        </Card>
+        <Card className="border-white/10 bg-white/10 text-white">
+          <p className="text-3xl font-bold">{metrics.contactMessages}</p>
+          <p className="text-sm opacity-80">Contact messages</p>
+        </Card>
+        <Card className="border-white/10 bg-white/10 text-white">
+          <p className="text-3xl font-bold">{metrics.partnerInquiries}</p>
+          <p className="text-sm opacity-80">Partner inquiries</p>
         </Card>
       </div>
 

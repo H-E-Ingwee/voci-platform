@@ -43,6 +43,7 @@ export async function createAnnouncementAction(formData: FormData) {
   });
   if (error) return { error: error.message };
   await logAudit(profile.id, "create", "announcement", undefined, { title });
+  revalidatePath("/portal");
   revalidatePath("/portal/notifications");
   revalidatePath("/admin/announcements");
   return { success: true };

@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentProfile } from "@/lib/auth";
-import { demoStore } from "@/lib/demo-store";
+import { getImpactMetrics } from "@/lib/data/portal";
 import { isStaff } from "@/lib/types";
-import { attendanceTier } from "@/lib/types";
 
 export async function GET(request: Request) {
   const profile = await getCurrentProfile();
@@ -12,29 +11,20 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const format = searchParams.get("format") ?? "csv";
-
-  const memberCount = demoStore.profiles.size;
-  const sessionCount = demoStore.sessions.length;
-  const applicationPending = demoStore.applications.filter((a) => a.status === "pending").length;
-  const hubPosts = demoStore.hubPosts.length;
-
-  let totalCheckins = 0;
-  demoStore.attendance.forEach((set) => {
-    totalCheckins += set.size;
-  });
-  const avgAttendance =
-    sessionCount > 0 ? Math.round((totalCheckins / (sessionCount * memberCount)) * 100) : 0;
+  const metrics = await getImpactMetrics();
 
   const rows = [
     ["Metric", "Value"],
-    ["Members (demo)", String(memberCount)],
-    ["Sessions delivered", String(sessionCount)],
-    ["Pending applications", String(applicationPending)],
-    ["Hub posts", String(hubPosts)],
-    ["Avg attendance %", String(avgAttendance)],
-    ["Attendance tier", attendanceTier(avgAttendance)],
-    ["Voice assessments", String(demoStore.voiceAssessments.length)],
-    ["Partner inquiries", String(demoStore.partnerInquiries.length)],
+    ["Active members", String(metrics.members)],
+    ["Sessions delivered", String(metrics.sessions)],
+    ["Pending applications", String(metrics.pendingApplications)],
+    ["Total applications", String(metrics.applications)],
+    ["Hub posts", String(metrics.hubPosts)],
+    ["Avg attendance %", String(metrics.avgAttendance)],
+    ["Attendance tier", metrics.attendanceTier],
+    ["Voice assessments", String(metrics.voiceAssessments)],
+    ["Partner inquiries", String(metrics.partnerInquiries)],
+    ["Contact messages", String(metrics.contactMessages)],
   ];
 
   if (format === "json") {

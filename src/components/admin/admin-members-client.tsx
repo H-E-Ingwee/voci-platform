@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import {
   updateMemberRoleAction,
   inviteMemberAction,
@@ -20,6 +21,7 @@ const ROLES: UserRole[] = ["founder", "elt", "cohort_coordinator", "hub_leader",
 
 export function AdminMembersClient({ members, cohortId }: { members: Profile[]; cohortId: string }) {
   const [pending, start] = useTransition();
+  const router = useRouter();
 
   return (
     <div>
@@ -40,6 +42,7 @@ export function AdminMembersClient({ members, cohortId }: { members: Profile[]; 
               if (res.success) {
                 showToast("Member account created", "success");
                 (e.target as HTMLFormElement).reset();
+                router.refresh();
               } else showToast("error" in res ? res.error ?? "Error" : "Error", "error");
             });
           }}
@@ -76,6 +79,7 @@ export function AdminMembersClient({ members, cohortId }: { members: Profile[]; 
               if (res.success) {
                 showToast("Invite sent", "success");
                 (e.target as HTMLFormElement).reset();
+                router.refresh();
               } else showToast("error" in res ? res.error ?? "Error" : "Error", "error");
             });
           }}
@@ -109,7 +113,9 @@ export function AdminMembersClient({ members, cohortId }: { members: Profile[]; 
                   fd.set("role", e.target.value);
                   start(async () => {
                     const res = await updateMemberRoleAction(fd);
-                    if ("success" in res && res.success) showToast("Role updated", "success");
+                    if ("success" in res && res.success) {
+                      showToast("Role updated", "success");
+                      router.refresh();
                     else showToast("error" in res ? res.error ?? "Error" : "Error", "error");
                   });
                 }}

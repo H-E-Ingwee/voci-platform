@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { createPartnerInquiry } from "@/lib/demo-store";
 import { isDemoMode } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
@@ -28,5 +29,6 @@ export async function submitPartnerAction(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.from("partner_inquiries").insert(data);
   if (error) return { error: error.message };
+  revalidatePath("/admin/messages");
   return { success: true };
 }

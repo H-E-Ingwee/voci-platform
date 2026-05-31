@@ -1,14 +1,17 @@
 "use client";
 
 import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { gradeSubmissionAction } from "@/app/actions/submissions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { showToast } from "@/components/ui/toast";
 import type { Submission } from "@/lib/types";
 
 export function GradeForm({ submission }: { submission: Submission }) {
   const [pending, start] = useTransition();
+  const router = useRouter();
 
   return (
     <form
@@ -17,7 +20,15 @@ export function GradeForm({ submission }: { submission: Submission }) {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
         fd.set("id", submission.id);
-        start(() => { void gradeSubmissionAction(fd); });
+        start(async () => {
+          const res = await gradeSubmissionAction(fd);
+          if (res.success) {
+            showToast("Grade saved", "success");
+            router.refresh();
+          } else {
+            showToast(res.error ?? "Failed to save grade", "error");
+          }
+        });
       }}
     >
       <div className="grid gap-3 sm:grid-cols-[120px_minmax(0,1fr)]">
@@ -39,7 +50,9 @@ export function GradeForm({ submission }: { submission: Submission }) {
         />
       </div>
       <div className="flex justify-end">
-        <Button type="submit" size="sm" disabled={pending}>{pending ? "Saving…" : "Save grade"}</Button>
+        <Button type="submit" size="sm" disabled={pending}>
+          {pending ? "Saving…" : "Save grade"}
+        </Button>
       </div>
     </form>
   );

@@ -19,6 +19,7 @@ export async function updateProfileAction(formData: FormData) {
   if (avatarFile && avatarFile.size > 0) {
     const upload = await uploadPublicFile("avatars", `${profile.id}/${avatarFile.name}`, avatarFile);
     if (upload.url) avatarUrl = upload.url;
+    else if (upload.error) return { error: upload.error };
   }
 
   if (isDemoMode) {

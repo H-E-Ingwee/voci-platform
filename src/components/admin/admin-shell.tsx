@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 const adminLinks = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/applications", label: "Applications", icon: FileText },
+  { href: "/admin/messages", label: "Messages", icon: FileText },
   { href: "/admin/sessions", label: "Sessions", icon: Calendar },
   { href: "/admin/attendance", label: "Attendance", icon: CheckSquare },
   { href: "/admin/assignments", label: "Grading", icon: ClipboardCheck },

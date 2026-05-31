@@ -1,9 +1,12 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getCurrentProfile } from "@/lib/auth";
 import { isDemoMode } from "@/lib/config";
 import { demoStore } from "@/lib/demo-store";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, hasAdminClient } from "@/lib/supabase/admin";
+import { isStaff } from "@/lib/types";
 
 export async function checkInSessionAction(sessionId: string) {
   const profile = await getCurrentProfile();
@@ -14,6 +17,7 @@ export async function checkInSessionAction(sessionId: string) {
       demoStore.attendance.set(sessionId, new Set());
     }
     demoStore.attendance.get(sessionId)!.add(profile.id);
+    revalidatePath("/portal/sessions");
     return { success: true };
   }
 
@@ -25,10 +29,16 @@ export async function checkInSessionAction(sessionId: string) {
     marked_by: profile.id,
   });
   if (error) return { error: error.message };
+  revalidatePath("/portal/sessions");
+  revalidatePath("/admin/attendance");
+  revalidatePath("/admin/impact");
   return { success: true };
 }
 
 export async function markAttendanceAction(formData: FormData) {
+  const profile = await getCurrentProfile();
+  if (!profile || !isStaff(profile.role)) return { error: "Unauthorized" };
+
   const sessionId = String(formData.get("session_id"));
   const userId = String(formData.get("user_id"));
   const status = String(formData.get("status"));
@@ -42,24 +52,29 @@ export async function markAttendanceAction(formData: FormData) {
     } else {
       demoStore.attendance.get(sessionId)!.delete(userId);
     }
+    revalidatePath("/admin/attendance");
     return { success: true };
   }
 
-  const supabase = await createClient();
+  if (!hasAdminClient()) return { error: "Supabase not configured." };
+  const admin = createAdminClient();
   if (status === "present") {
-    const { error } = await supabase.from("attendance").upsert({
+    const { error } = await admin.from("attendance").upsert({
       session_id: sessionId,
       user_id: userId,
       status: "present",
+      marked_by: profile.id,
     });
     if (error) return { error: error.message };
   } else {
-    const { error } = await supabase
+    const { error } = await admin
       .from("attendance")
       .delete()
       .eq("session_id", sessionId)
       .eq("user_id", userId);
     if (error) return { error: error.message };
   }
+  revalidatePath("/admin/attendance");
+  revalidatePath("/admin/impact");
   return { success: true };
 }

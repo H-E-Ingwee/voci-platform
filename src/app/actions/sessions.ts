@@ -1,10 +1,12 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getCurrentProfile } from "@/lib/auth";
 import { isDemoMode } from "@/lib/config";
 import { demoStore } from "@/lib/demo-store";
 import { isStaff } from "@/lib/types";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, hasAdminClient } from "@/lib/supabase/admin";
+import { logAudit } from "@/lib/data/audit";
 import { COHORT_ID } from "@/lib/data/portal";
 
 export async function createSessionAction(formData: FormData) {
@@ -22,6 +24,8 @@ export async function createSessionAction(formData: FormData) {
     content_capture_owner: String(formData.get("content_capture_owner") || "") || null,
   };
 
+  if (!row.title || !row.starts_at) return { error: "Title and start time are required." };
+
   if (isDemoMode) {
     demoStore.sessions.push({
       id: crypto.randomUUID(),
@@ -30,11 +34,21 @@ export async function createSessionAction(formData: FormData) {
       meet_url: row.meet_url || undefined,
       content_capture_owner: row.content_capture_owner || undefined,
     });
+    revalidatePath("/admin/sessions");
+    revalidatePath("/portal/sessions");
+    revalidatePath("/admin/attendance");
+    revalidatePath("/admin/impact");
     return { success: true };
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase.from("sessions").insert(row);
+  if (!hasAdminClient()) return { error: "Supabase not configured." };
+  const admin = createAdminClient();
+  const { error } = await admin.from("sessions").insert(row);
   if (error) return { error: error.message };
+  await logAudit(profile.id, "create", "session", undefined, { title: row.title });
+  revalidatePath("/admin/sessions");
+  revalidatePath("/portal/sessions");
+  revalidatePath("/admin/attendance");
+  revalidatePath("/admin/impact");
   return { success: true };
 }

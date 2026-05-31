@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getCurrentProfile } from "@/lib/auth";
 import { isDemoMode } from "@/lib/config";
 import { demoStore } from "@/lib/demo-store";
@@ -25,6 +26,7 @@ export async function createHubPostAction(formData: FormData) {
       body,
       created_at: new Date().toISOString(),
     });
+    revalidatePath(`/portal/hubs`);
     return { success: true };
   }
 
@@ -36,5 +38,7 @@ export async function createHubPostAction(formData: FormData) {
     body,
   });
   if (error) return { error: error.message };
+  revalidatePath("/portal/hubs");
+  revalidatePath("/admin/impact");
   return { success: true };
 }

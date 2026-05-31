@@ -1,9 +1,11 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getCurrentProfile } from "@/lib/auth";
 import { isDemoMode } from "@/lib/config";
 import { demoStore } from "@/lib/demo-store";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, hasAdminClient } from "@/lib/supabase/admin";
 import { uploadPublicFile } from "@/lib/storage";
 import { isStaff } from "@/lib/types";
 
@@ -42,6 +44,8 @@ export async function submitAssignmentAction(formData: FormData) {
         submitted_at: new Date().toISOString(),
       });
     }
+    revalidatePath("/portal/assignments");
+    revalidatePath("/admin/assignments");
     return { success: true };
   }
 
@@ -58,6 +62,8 @@ export async function submitAssignmentAction(formData: FormData) {
     { onConflict: "assignment_id,user_id" }
   );
   if (error) return { error: error.message };
+  revalidatePath("/portal/assignments");
+  revalidatePath("/admin/assignments");
   return { success: true };
 }
 
@@ -77,11 +83,14 @@ export async function gradeSubmissionAction(formData: FormData) {
       sub.status = "graded";
       sub.graded_at = new Date().toISOString();
     }
+    revalidatePath("/admin/assignments");
+    revalidatePath("/portal/assignments");
     return { success: true };
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase
+  if (!hasAdminClient()) return { error: "Supabase not configured." };
+  const admin = createAdminClient();
+  const { error } = await admin
     .from("submissions")
     .update({
       grade,
@@ -92,5 +101,7 @@ export async function gradeSubmissionAction(formData: FormData) {
     })
     .eq("id", id);
   if (error) return { error: error.message };
+  revalidatePath("/admin/assignments");
+  revalidatePath("/portal/assignments");
   return { success: true };
 }

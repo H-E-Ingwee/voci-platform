@@ -18,15 +18,22 @@ export async function submitApplicationAction(formData: FormData) {
     email: String(formData.get("email")),
     phone: String(formData.get("phone")),
     date_of_birth: String(formData.get("date_of_birth") || "") || undefined,
-    year_of_study: String(formData.get("year_of_study") || ""),
-    course: String(formData.get("course") || ""),
-    student_id: String(formData.get("student_id") || ""),
+    year_of_study: String(formData.get("year_of_study") || formData.get("occupation") || ""),
+    course: String(formData.get("course") || formData.get("organisation") || ""),
+    student_id: String(formData.get("student_id") || formData.get("location") || ""),
     gender: String(formData.get("gender") || ""),
-    background: String(formData.get("background") || ""),
+    background: [
+      String(formData.get("background") || ""),
+      formData.get("referrer") ? `Referrer: ${formData.get("referrer")}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n"),
     why_voci: String(formData.get("why_voci") || ""),
-    skill_goal: String(formData.get("skill_goal") || ""),
+    skill_goal: [String(formData.get("skill_goal") || ""), String(formData.get("availability") || "")]
+      .filter(Boolean)
+      .join(" | "),
     sphere: String(formData.get("sphere") || ""),
-    commitment_accepted: formData.get("commitment") === "on",
+    commitment_accepted: formData.get("commitment") === "on" || formData.get("commitment") === "true",
   };
 
   if (!data.full_name || !data.email || !data.commitment_accepted) {
@@ -71,7 +78,7 @@ export async function reviewApplicationAction(formData: FormData) {
   const { data: app } = await admin.from("applications").select("*").eq("id", id).single();
   if (!app) return { error: "Application not found." };
 
-  await admin
+  const { error: updateError } = await admin
     .from("applications")
     .update({
       status,
@@ -80,13 +87,17 @@ export async function reviewApplicationAction(formData: FormData) {
       reviewed_by: profile.id,
     })
     .eq("id", id);
+  if (updateError) return { error: updateError.message };
 
   if (status === "approved") {
     const { data: invite, error: inviteErr } = await admin.auth.admin.inviteUserByEmail(app.email, {
       data: { full_name: app.full_name, role: "member" },
     });
-    if (!inviteErr && invite?.user) {
-      await admin.from("profiles").upsert({
+    if (inviteErr) {
+      return { error: `Application updated but invite failed: ${inviteErr.message}` };
+    }
+    if (invite?.user) {
+      const { error: profileError } = await admin.from("profiles").upsert({
         id: invite.user.id,
         email: app.email,
         full_name: app.full_name,
@@ -94,12 +105,14 @@ export async function reviewApplicationAction(formData: FormData) {
         sphere: app.sphere,
         phone: app.phone,
       });
+      if (profileError) return { error: profileError.message };
       if (app.cohort_id) {
-        await admin.from("memberships").upsert({
+        const { error: memberError } = await admin.from("memberships").upsert({
           user_id: invite.user.id,
           cohort_id: app.cohort_id,
           status: "active",
         });
+        if (memberError) return { error: memberError.message };
       }
     }
   }
