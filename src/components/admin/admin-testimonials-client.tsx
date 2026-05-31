@@ -25,7 +25,7 @@ export function AdminTestimonialsClient({ items }: { items: TestimonialRecord[] 
       if (res.success) {
         showToast("Saved", "success");
         window.location.reload();
-      } else showToast(res.error ?? "Error", "error");
+      } else showToast("error" in res ? res.error ?? "Error" : "Error", "error");
     });
   }
 

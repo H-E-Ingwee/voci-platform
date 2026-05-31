@@ -1,2 +1,2 @@
-export type { PartnerRecord } from "./content/partner-data";
-export { PARTNERS } from "./content/partner-data";
+export type { PartnerRecord } from "./partner-data";
+export { PARTNERS } from "./partner-data";

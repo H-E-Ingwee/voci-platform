@@ -33,7 +33,7 @@ export function AdminMembersClient({ members, cohortId }: { members: Profile[]; 
               if (res.success) {
                 showToast("Invite sent", "success");
                 (e.target as HTMLFormElement).reset();
-              } else showToast(res.error ?? "Error", "error");
+              } else showToast("error" in res ? res.error ?? "Error" : "Error", "error");
             });
           }}
         >

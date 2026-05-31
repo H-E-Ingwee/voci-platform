@@ -36,7 +36,7 @@ export function AdminAnnouncementsClient({
               if (res.success) {
                 showToast("Published", "success");
                 window.location.reload();
-              } else showToast(res.error ?? "Error", "error");
+              } else showToast("error" in res ? res.error ?? "Error" : "Error", "error");
             });
           }}
         >
