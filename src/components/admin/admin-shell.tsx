@@ -18,6 +18,7 @@ import {
   ScrollText,
   LogOut,
   Menu,
+  Mail,
   X,
 } from "lucide-react";
 import { useState } from "react";
@@ -28,7 +29,7 @@ import { Button } from "@/components/ui/button";
 const adminLinks = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/applications", label: "Applications", icon: FileText },
-  { href: "/admin/messages", label: "Messages", icon: FileText },
+  { href: "/admin/messages", label: "Messages", icon: Mail },
   { href: "/admin/sessions", label: "Sessions", icon: Calendar },
   { href: "/admin/attendance", label: "Attendance", icon: CheckSquare },
   { href: "/admin/assignments", label: "Grading", icon: ClipboardCheck },

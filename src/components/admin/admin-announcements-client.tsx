@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { createAnnouncementAction } from "@/app/actions/announcements";
 import { PageHeader } from "@/components/ui/page-header";
 import { FormCard } from "@/components/ui/form-card";
@@ -19,6 +20,7 @@ export function AdminAnnouncementsClient({
   cohortId: string;
 }) {
   const [pending, start] = useTransition();
+  const router = useRouter();
 
   return (
     <div>
@@ -35,7 +37,8 @@ export function AdminAnnouncementsClient({
               const res = await createAnnouncementAction(fd);
               if (res.success) {
                 showToast("Published", "success");
-                window.location.reload();
+                (e.target as HTMLFormElement).reset();
+                router.refresh();
               } else showToast("error" in res ? res.error ?? "Error" : "Error", "error");
             });
           }}

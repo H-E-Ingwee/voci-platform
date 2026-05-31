@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { submitAssignmentAction } from "@/app/actions/submissions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +18,7 @@ export function AssignmentSubmitForm({
 }) {
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState("");
+  const router = useRouter();
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -27,6 +29,7 @@ export function AssignmentSubmitForm({
       if (res.success) {
         showToast("Assignment submitted!", "success");
         setMsg("Submitted!");
+        router.refresh();
       } else {
         showToast(res.error ?? "Error", "error");
         setMsg(res.error ?? "Error");

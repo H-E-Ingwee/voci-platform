@@ -1,10 +1,11 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getCurrentProfile } from "@/lib/auth";
 import { isDemoMode } from "@/lib/config";
 import { createVoiceAssessment } from "@/lib/demo-store";
 import { isStaff, scoreToVoiceLevel } from "@/lib/types";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, hasAdminClient } from "@/lib/supabase/admin";
 import { COHORT_ID } from "@/lib/data/portal";
 
 export async function createVoiceAssessmentAction(formData: FormData) {
@@ -43,8 +44,9 @@ export async function createVoiceAssessmentAction(formData: FormData) {
   }
 
   const total = Object.values(scores).reduce((a, b) => a + b, 0);
-  const supabase = await createClient();
-  const { error } = await supabase.from("voice_assessments").insert({
+  if (!hasAdminClient()) return { error: "Supabase not configured." };
+  const admin = createAdminClient();
+  const { error } = await admin.from("voice_assessments").insert({
     user_id: userId,
     cohort_id: COHORT_ID,
     assessor_id: profile.id,
@@ -56,5 +58,8 @@ export async function createVoiceAssessmentAction(formData: FormData) {
     next_assessment_date: nextDate || null,
   });
   if (error) return { error: error.message };
+  revalidatePath("/admin/voice-levels");
+  revalidatePath("/portal/growth");
+  revalidatePath("/admin/impact");
   return { success: true, level: scoreToVoiceLevel(total), total };
 }

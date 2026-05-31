@@ -116,7 +116,7 @@ export function AdminMembersClient({ members, cohortId }: { members: Profile[]; 
                     if ("success" in res && res.success) {
                       showToast("Role updated", "success");
                       router.refresh();
-                    else showToast("error" in res ? res.error ?? "Error" : "Error", "error");
+                    } else showToast("error" in res ? res.error ?? "Error" : "Error", "error");
                   });
                 }}
               >

@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { createVoiceAssessmentAction } from "@/app/actions/voice-levels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { showToast } from "@/components/ui/toast";
 
 const CRITERIA = [
   { key: "session_attendance", label: "Session Attendance" },
@@ -19,7 +21,8 @@ const CRITERIA = [
 
 export function VoiceAssessmentForm({ members }: { members: { id: string; name: string }[] }) {
   const [pending, start] = useTransition();
-  const [result, setResult] = useState<string>("");
+  const [result, setResult] = useState("");
+  const router = useRouter();
 
   return (
     <form
@@ -28,8 +31,14 @@ export function VoiceAssessmentForm({ members }: { members: { id: string; name: 
         e.preventDefault();
         start(async () => {
           const res = await createVoiceAssessmentAction(new FormData(e.currentTarget));
-          if (res.success) setResult(`Saved — Level ${res.level} (${res.total}/40)`);
-          else setResult(res.error ?? "Error");
+          if (res.success) {
+            setResult(`Saved — Level ${res.level} (${res.total}/40)`);
+            showToast("Assessment saved", "success");
+            router.refresh();
+          } else {
+            setResult(res.error ?? "Error");
+            showToast(res.error ?? "Error", "error");
+          }
         });
       }}
     >
