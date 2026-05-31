@@ -51,13 +51,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           <input
             ref={ref}
             className={cn(
-              "w-full rounded-lg border-2 bg-white px-4 py-3 text-[var(--voci-navy)] placeholder:text-[var(--voci-navy)]/40 transition-all duration-200",
-              "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+              "w-full rounded-2xl border bg-white px-4 py-3 text-[var(--voci-navy)] placeholder:text-[var(--voci-navy)]/40 shadow-sm transition-all duration-200",
+              "focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--voci-blue)]/30",
               error
-                ? "border-red-500 focus-visible:ring-red-400"
+                ? "border-red-500 focus-visible:ring-red-400/30"
                 : isValid && showValidation
-                ? "border-green-500 focus-visible:ring-green-400"
-                : "border-[var(--voci-navy)]/20 focus-visible:ring-[var(--voci-blue)]",
+                ? "border-green-500 focus-visible:ring-green-400/30"
+                : "border-[var(--voci-navy)]/10 focus:border-[var(--voci-blue)]/80",
               error && isFocused && "animate-shake",
               className
             )}
@@ -69,7 +69,6 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             {...props}
           />
           
-          {/* Validation icons */}
           {showValidation && (
             <>
               {isValid && !error && (
@@ -86,7 +85,6 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           )}
         </div>
         
-        {/* Helper or error text */}
         {(helperText || error) && (
           <p className={cn(
             "text-xs mt-1.5 transition-colors",
