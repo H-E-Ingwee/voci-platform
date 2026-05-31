@@ -43,37 +43,30 @@ export default function ApplyPage() {
             <p className="text-lg font-semibold text-[var(--voci-dark-blue)]">Tell us about you</p>
             <Input name="full_name" placeholder="Full name *" required />
             <Input name="email" type="email" placeholder="Email *" required />
-            <Input name="phone" placeholder="Phone (+254...) *" required />
+            <Input name="phone" placeholder="Phone (e.g. +254...) *" required />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Input name="date_of_birth" type="date" />
-              <Input name="year_of_study" placeholder="Year of study" />
+              <Input name="occupation" placeholder="Occupation (e.g. Student, Teacher, Entrepreneur)" />
+              <Input name="organisation" placeholder="Organisation / Institution" />
             </div>
-            <Input name="course" placeholder="Course / programme" />
-            <Input name="student_id" placeholder="Student ID" />
-            <select name="gender" className="w-full rounded-2xl border border-[var(--voci-navy)]/10 bg-white px-4 py-3 text-[var(--voci-navy)]">
-              <option value="">Gender</option>
-              <option>Male</option>
-              <option>Female</option>
-              <option>Prefer not to say</option>
-            </select>
+            <Input name="location" placeholder="Location (city / county)" />
           </div>
 
           <div className="space-y-5">
             <div>
-              <p className="text-lg font-semibold text-[var(--voci-dark-blue)]">Your journey</p>
+              <p className="text-lg font-semibold text-[var(--voci-dark-blue)]">Your background & goals</p>
               <p className="mt-2 text-sm text-[var(--voci-navy)]/70">
-                Share why you want to join VOCI and the skill you are most excited to build.
+                Share a short professional bio and what you want to achieve with VOCI.
               </p>
             </div>
             <div>
-              <label className="text-sm font-medium">Background (max 50 words)</label>
+              <label className="text-sm font-medium">Short bio (one paragraph)</label>
               <Textarea name="background" rows={3} className="mt-1" />
             </div>
             <div>
               <label className="text-sm font-medium">Why VOCI? (max 100 words)</label>
               <Textarea name="why_voci" rows={4} className="mt-1" />
             </div>
-            <Input name="skill_goal" placeholder="One skill to develop *" required />
+            <Input name="skill_goal" placeholder="One skill to develop (e.g. Public speaking)" required />
             <div>
               <label className="text-sm font-medium">Sphere of influence</label>
               <select name="sphere" className="mt-1 w-full rounded-2xl border border-[var(--voci-navy)]/10 bg-white px-4 py-3 text-[var(--voci-navy)]">
@@ -86,10 +79,21 @@ export default function ApplyPage() {
           </div>
         </div>
 
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="text-sm font-medium">Availability</label>
+            <Input name="availability" placeholder="Weekdays, Evenings, Weekends" />
+          </div>
+          <div>
+            <label className="text-sm font-medium">Referral source</label>
+            <Input name="referrer" placeholder="How did you hear about VOCI?" />
+          </div>
+        </div>
+
         <label className="flex items-start gap-3 rounded-3xl border border-[var(--voci-navy)]/10 bg-[var(--voci-blue)]/5 p-4 text-sm text-[var(--voci-navy)]">
           <input type="checkbox" name="commitment" required className="mt-1 h-5 w-5 rounded-lg border border-[var(--voci-navy)]/20 bg-white" />
           <span>
-            I commit to 70% attendance, uphold VOCI core values, and confirm this information is accurate.
+            I commit to active participation and confirm this information is accurate.
           </span>
         </label>
 

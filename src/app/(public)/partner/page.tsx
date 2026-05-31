@@ -36,11 +36,13 @@ export default function PartnerPage() {
         Institutions, CBOs, corporates, and young professional networks — build transformative impact together.
       </p>
       <form onSubmit={handleSubmit} className="mt-8 space-y-6 rounded-[2rem] bg-white p-8 shadow-lg">
-        <Input name="org_name" placeholder="Organisation name *" required />
-        <Input name="contact_name" placeholder="Contact name *" required />
-        <Input name="email" type="email" placeholder="Email *" required />
-        <Input name="phone" placeholder="Phone" />
-        <select name="org_type" required className="w-full rounded-lg border border-[var(--voci-navy)]/20 px-4 py-2.5">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input name="org_name" placeholder="Organisation name *" required />
+          <Input name="contact_name" placeholder="Contact name *" required />
+          <Input name="email" type="email" placeholder="Email *" required />
+          <Input name="phone" placeholder="Phone" />
+        </div>
+        <select name="org_type" required className="w-full rounded-2xl border border-[var(--voci-navy)]/10 bg-white px-4 py-3">
           <option value="">Organisation type *</option>
           <option>University / School</option>
           <option>CBO / NGO</option>
@@ -49,8 +51,9 @@ export default function PartnerPage() {
           <option>Professional network</option>
           <option>Other</option>
         </select>
-        <Input name="geography" placeholder="Geography / county" />
-        <select name="intent" required className="w-full rounded-lg border border-[var(--voci-navy)]/20 px-4 py-2.5">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input name="geography" placeholder="Geography / county" />
+          <select name="intent" required className="w-full rounded-2xl border border-[var(--voci-navy)]/10 bg-white px-4 py-3">
           <option value="">Partnership intent *</option>
           <option>Programme delivery</option>
           <option>Sponsorship / funding</option>
@@ -58,6 +61,7 @@ export default function PartnerPage() {
           <option>Venue / logistics</option>
           <option>Advocacy coalition</option>
         </select>
+        </div>
         <Textarea name="message" placeholder="Tell us about your partnership vision" rows={4} />
         {error && <p className="text-sm text-[var(--voci-danger)]">{error}</p>}
         <Button type="submit" disabled={pending} className="w-full rounded-[1.5rem]">
