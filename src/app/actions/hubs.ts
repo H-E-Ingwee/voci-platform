@@ -4,6 +4,7 @@ import { getCurrentProfile } from "@/lib/auth";
 import { isDemoMode } from "@/lib/config";
 import { demoStore } from "@/lib/demo-store";
 import { revalidateHubPaths } from "@/lib/hub-paths";
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { uploadPublicFile } from "@/lib/storage";
 
@@ -59,5 +60,6 @@ export async function createHubPostAction(formData: FormData) {
   });
   if (error) return { error: error.message };
   revalidateHubPaths(hubSlug);
+  if (hubSlug) revalidatePath(`/portal/hubs/${hubSlug}`);
   return { success: true };
 }

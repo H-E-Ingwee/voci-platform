@@ -16,9 +16,8 @@ export async function getGalleryItems(): Promise<GalleryItem[]> {
 
 export async function getAdminGalleryItems(): Promise<GalleryItem[]> {
   if (isDemoMode) return demoStore.galleryItems.length > 0 ? demoStore.galleryItems : [...GALLERY_ITEMS];
-  if (!hasAdminClient()) return [];
-  const admin = createAdminClient();
-  const { data } = await admin.from("gallery_items").select("*").order("session_date", { ascending: false });
+  const client = hasAdminClient() ? createAdminClient() : await createClient();
+  const { data } = await client.from("gallery_items").select("*").order("session_date", { ascending: false });
   return (data ?? []).map(mapGalleryRow);
 }
 
@@ -41,8 +40,7 @@ export async function saveGalleryRecord(item: GalleryItem) {
     upsertGalleryItem(item);
     return { success: true as const };
   }
-  if (!hasAdminClient()) return { error: "Supabase not configured." };
-  const admin = createAdminClient();
+  const client = hasAdminClient() ? createAdminClient() : await createClient();
   const row = {
     id: item.id || undefined,
     title: item.title,
@@ -54,8 +52,8 @@ export async function saveGalleryRecord(item: GalleryItem) {
     published: item.published,
   };
   const { error } = item.id
-    ? await admin.from("gallery_items").update(row).eq("id", item.id)
-    : await admin.from("gallery_items").insert(row);
+    ? await client.from("gallery_items").update(row).eq("id", item.id)
+    : await client.from("gallery_items").insert(row);
   if (error) return { error: error.message };
   return { success: true as const };
 }
@@ -66,9 +64,8 @@ export async function removeGalleryRecord(id: string) {
     deleteGalleryItem(id);
     return { success: true as const };
   }
-  if (!hasAdminClient()) return { error: "Supabase not configured." };
-  const admin = createAdminClient();
-  const { error } = await admin.from("gallery_items").delete().eq("id", id);
+  const client = hasAdminClient() ? createAdminClient() : await createClient();
+  const { error } = await client.from("gallery_items").delete().eq("id", id);
   if (error) return { error: error.message };
   return { success: true as const };
 }
