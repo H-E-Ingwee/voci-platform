@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { PageHero } from "@/components/marketing/page-hero";
 import { SectionHeader } from "@/components/marketing/section-header";
+import { TestimonialCard } from "@/components/marketing/testimonial-card";
 import { COHORT_REPORT } from "@/lib/content/cohort-report";
 import { BRAND } from "@/lib/content/brand";
 import { Button } from "@/components/ui/button";
@@ -161,32 +162,14 @@ export default function ImpactPage() {
             {successStories.map((story, idx) => {
               const Icon = story.icon;
               return (
-                <div
-                  key={story.author}
-                  className="animate-fade-in-up card-hover group"
-                  style={{ animationDelay: `${idx * 0.1}s` }}
-                >
-                  <div className="rounded-2xl bg-white border-2 border-gray-200 p-8 h-full hover:border-[var(--voci-blue)]/50 hover:shadow-xl transition-all">
-                    <div className="p-3 rounded-lg bg-[var(--voci-gold)]/10 w-fit mb-4">
-                      <Icon className="w-6 h-6 text-[var(--voci-gold)]" />
-                    </div>
-
-                    <p className="text-[var(--voci-gray-text)] leading-relaxed mb-6 italic">
-                      &ldquo;{story.quote}&rdquo;
-                    </p>
-
-                    <div className="border-t pt-4">
-                      <p className="font-bold text-[var(--voci-dark-blue)]">{story.author}</p>
-                      <p className="text-sm text-[var(--voci-gray-text)]">{story.role}</p>
-
-                      <div className="mt-4 flex items-start gap-2 bg-[var(--voci-blue)]/5 rounded-lg p-3">
-                        <CheckCircle className="w-4 h-4 text-[var(--voci-blue)] flex-shrink-0 mt-0.5" />
-                        <p className="text-sm font-semibold text-[var(--voci-dark-blue)]">
-                          {story.impact}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+                <div key={story.author} className="animate-fade-in-up" style={{ animationDelay: `${idx * 0.1}s` }}>
+                  <TestimonialCard
+                    quote={story.quote}
+                    author={story.author}
+                    role={story.role}
+                    impact={story.impact}
+                    icon={<Icon className="w-6 h-6" />}
+                  />
                 </div>
               );
             })}

@@ -150,7 +150,7 @@ export default function HomePage() {
               </Button>
             </Link>
             <Link href="/apply">
-              <Button variant="outline" size="lg" className="btn-pill border-white text-white hover:bg-white hover:text-[var(--voci-dark-blue)] px-8">
+              <Button size="lg" isPill className="px-8">
                 Join Our Movement
               </Button>
             </Link>
@@ -222,6 +222,63 @@ export default function HomePage() {
                 <p className="text-sm text-[var(--voci-gray-text)] mt-2 font-semibold">{stat.label}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Why It Matters Section */}
+      <section className="py-20 bg-white">
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] items-center">
+            <div className="space-y-6">
+              <p className="section-subtitle text-[var(--voci-red)]">WHY IT MATTERS</p>
+              <h2 className="font-display text-4xl font-bold text-[var(--voci-dark-blue)]">Leadership is not a title. It is the courage to speak up and create change.</h2>
+              <p className="text-lg text-[var(--voci-gray-text)] leading-relaxed">
+                Our young leaders face classrooms, clubs, and communities where confidence, clarity, and purpose are the difference between being heard and being overlooked. VOCI helps them build the skills, presence, and mindset that make every voice a force for good.
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[
+                  { title: "Voice", description: "From uncertainty to clarity through powerful communication training." },
+                  { title: "Brand", description: "From invisible to memorable through authentic personal positioning." },
+                  { title: "Leadership", description: "From status quo to service through principled leadership practice." },
+                  { title: "Impact", description: "From talk to action through real-world community projects." },
+                ].map((item) => (
+                  <div key={item.title} className="rounded-3xl border border-[var(--voci-dark-blue)]/10 bg-[var(--voci-light-blue)]/80 p-6 shadow-sm">
+                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--voci-dark-blue)] mb-2">{item.title}</p>
+                    <p className="text-[var(--voci-gray-text)]">{item.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="rounded-[2rem] bg-[var(--voci-blue)]/5 p-8 shadow-xl">
+              <div className="space-y-6">
+                <h3 className="font-display text-3xl font-bold text-[var(--voci-dark-blue)]">Your VOCI journey</h3>
+                <ol className="space-y-5">
+                  {[
+                    { step: "Discover", detail: "Identify your voice, values and leadership potential." },
+                    { step: "Develop", detail: "Practice communication, branding and leadership in trusted cohorts." },
+                    { step: "Lead", detail: "Apply your influence through projects, mentorship, and public impact." },
+                  ].map((item) => (
+                    <li key={item.step} className="rounded-3xl bg-white p-5 border border-[var(--voci-dark-blue)]/10 shadow-sm">
+                      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--voci-gold)] mb-2">{item.step}</p>
+                      <p className="text-[var(--voci-gray-text)]">{item.detail}</p>
+                    </li>
+                  ))}
+                </ol>
+                <div className="flex flex-wrap gap-3">
+                  <Link href="/apply">
+                    <Button size="lg" className="btn-pill px-8 bg-[var(--voci-gold)] text-[var(--voci-dark-blue)] hover:bg-white">
+                      Apply now
+                    </Button>
+                  </Link>
+                  <Link href="/contact">
+                    <Button variant="outline" size="lg" className="btn-pill px-8 text-[var(--voci-blue)] border-[var(--voci-blue)] hover:bg-[var(--voci-blue)]/10">
+                      Talk with us
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>

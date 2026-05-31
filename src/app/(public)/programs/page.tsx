@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageHero } from "@/components/marketing/page-hero";
 import { SectionHeader } from "@/components/marketing/section-header";
+import { ProgramTabs } from "@/components/marketing/program-tabs";
 import { CURRICULUM_PILLARS, EXPANSION_PROGRAMS, INITIATIVES } from "@/lib/content/programs-detail";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,6 +38,20 @@ export default function ProgramsPage() {
         title="Transformative Programs"
         subtitle="Five expansion sectors united by three core pillars — campus cohort to global partnerships."
       />
+
+      {/* Explore the Pillars Section */}
+      <section className="py-20 bg-gradient-to-b from-[var(--voci-light-blue)]/50 to-white">
+        <div className="mx-auto max-w-6xl px-4">
+          <SectionHeader
+            subtitle="EXPLORE"
+            subtitleClass="text-[var(--voci-red)]"
+            title="Choose the pillar that matches your next breakthrough"
+            description="Interactive program guidance to help you discover the best learning path for your goals."
+            className="mb-16"
+          />
+          <ProgramTabs />
+        </div>
+      </section>
 
       {/* Core Curriculum Section */}
       <section className="py-20 bg-white">
