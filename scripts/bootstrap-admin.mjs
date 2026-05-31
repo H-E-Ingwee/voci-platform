@@ -37,14 +37,14 @@ loadEnvFile(".env.local");
 loadEnvFile(".env");
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
 const anonKey =
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 if (!url || !serviceKey) {
   console.error(
     "\nMissing Supabase credentials.\n" +
-      "Add SUPABASE_SERVICE_ROLE_KEY to .env.local from Supabase → Project Settings → API → service_role key.\n"
+      "Add SUPABASE_SERVICE_ROLE_KEY or SUPABASE_SECRET_KEY to .env.local from Supabase → Project Settings → API → Secret key.\n"
   );
   process.exit(1);
 }
