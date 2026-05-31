@@ -48,6 +48,10 @@ export function AdminGalleryClient({ items }: { items: GalleryItem[] }) {
   }
 
   function remove(id: string) {
+    if (!/^[0-9a-f-]{36}$/i.test(id)) {
+      showToast("Hub and storage photos are managed in Hubs or Storage. Remove from hub post or storage bucket.", "error");
+      return;
+    }
     const fd = new FormData();
     fd.set("id", id);
     start(async () => {
@@ -61,7 +65,7 @@ export function AdminGalleryClient({ items }: { items: GalleryItem[] }) {
     <div>
       <PageHeader
         title="Gallery CMS"
-        description="Manage session photos for the public gallery."
+        description={`${list.length} photos shown (CMS entries, hub uploads, and storage). Add new photos or edit CMS items.`}
         action={
           <Button onClick={startNew} size="sm">
             Add photo
