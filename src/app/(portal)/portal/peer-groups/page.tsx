@@ -2,7 +2,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Panel } from "@/components/ui/panel";
 import { ProgressRing } from "@/components/ui/progress-ring";
 import { EmptyState } from "@/components/ui/empty-state";
-import { getPeerGroups } from "@/lib/data/portal";
+import { getPeerGroups, getReadingChallengeProgress } from "@/lib/data/portal";
 
 export default async function PeerGroupsPage() {
   const groups = await getPeerGroups();
@@ -25,8 +25,7 @@ export default async function PeerGroupsPage() {
   }
 
   const group = groups[0];
-  const dayProgress = 18;
-  const pct = Math.round((dayProgress / 31) * 100);
+  const { day: dayProgress, totalDays, pct } = getReadingChallengeProgress();
 
   return (
     <div>
@@ -45,7 +44,7 @@ export default async function PeerGroupsPage() {
               <p className="mt-2 text-sm text-[var(--voci-muted)]">{group.reading_challenge}</p>
             )}
           </div>
-          <ProgressRing value={pct} label={`Day ${dayProgress}/31`} sublabel="Reading challenge" />
+          <ProgressRing value={pct} label={`Day ${dayProgress}/${totalDays}`} sublabel="Reading challenge" />
         </div>
 
         <div className="mt-8">

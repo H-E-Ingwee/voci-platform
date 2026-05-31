@@ -6,6 +6,7 @@ import { isDemoMode } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, hasAdminClient } from "@/lib/supabase/admin";
 import { isStaff } from "@/lib/types";
+import { logAudit } from "@/lib/data/audit";
 
 export async function addHubCommentAction(formData: FormData) {
   const profile = await getCurrentProfile();
@@ -59,6 +60,31 @@ export async function deleteHubPostAction(postId: string) {
   if (!isStaff(profile.role)) q = q.eq("author_id", profile.id);
   const { error } = await q;
   if (error) return { error: error.message };
+  if (isStaff(profile.role)) {
+    await logAudit(profile.id, "delete", "hub_post", postId);
+  }
+  revalidatePath("/portal/hubs");
+  revalidatePath("/admin/hubs");
+  return { success: true };
+}
+
+export async function moderateHubPostAction(postId: string, action: "pin" | "unpin" | "hide" | "flag" | "restore") {
+  const profile = await getCurrentProfile();
+  if (!profile || !isStaff(profile.role)) return { error: "Unauthorized" };
+  if (isDemoMode) return { success: true };
+  if (!hasAdminClient()) return { error: "Supabase not configured." };
+
+  const updates: Record<string, unknown> = {};
+  if (action === "pin") updates.pinned = true;
+  if (action === "unpin") updates.pinned = false;
+  if (action === "hide") updates.status = "hidden";
+  if (action === "flag") updates.status = "flagged";
+  if (action === "restore") updates.status = "active";
+
+  const admin = createAdminClient();
+  const { error } = await admin.from("hub_posts").update(updates).eq("id", postId);
+  if (error) return { error: error.message };
+  await logAudit(profile.id, action, "hub_post", postId);
   revalidatePath("/portal/hubs");
   revalidatePath("/admin/hubs");
   return { success: true };

@@ -7,6 +7,7 @@ import { isDemoMode } from "@/lib/config";
 import { createAdminClient, hasAdminClient } from "@/lib/supabase/admin";
 import { COHORT_ID } from "@/lib/data/portal";
 import { uploadPublicFile } from "@/lib/storage";
+import { logAudit } from "@/lib/data/audit";
 
 export async function createResourceAction(formData: FormData) {
   const profile = await getCurrentProfile();
@@ -49,6 +50,7 @@ export async function createResourceAction(formData: FormData) {
   });
   if (error) return { error: error.message };
 
+  await logAudit(profile.id, "create", "resource", undefined, { title, audience });
   revalidatePath("/portal/resources");
   revalidatePath("/admin/resources");
   revalidatePath("/resources");
@@ -64,6 +66,7 @@ export async function deleteResourceAction(id: string) {
   const admin = createAdminClient();
   const { error } = await admin.from("resources").delete().eq("id", id);
   if (error) return { error: error.message };
+  await logAudit(profile.id, "delete", "resource", id);
   revalidatePath("/portal/resources");
   revalidatePath("/admin/resources");
   revalidatePath("/resources");

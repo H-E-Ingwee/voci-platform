@@ -4,6 +4,7 @@ import { demoStore } from "@/lib/demo-store";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, hasAdminClient } from "@/lib/supabase/admin";
 import { isStaff, attendanceTier } from "@/lib/types";
+import { COHORT_COPY } from "@/lib/content/brand";
 import type {
   Application,
   Assignment,
@@ -182,6 +183,8 @@ export async function getHubPosts(hubId?: string): Promise<HubPost[]> {
     title: row.title ? String(row.title) : undefined,
     body: String(row.body),
     created_at: String(row.created_at),
+    pinned: Boolean(row.pinned),
+    status: (row.status as HubPost["status"]) ?? "active",
   }));
 }
 
@@ -307,11 +310,37 @@ export async function getNotificationReads(userId: string): Promise<string[]> {
 }
 
 export async function getUnreadNotificationCount(userId: string): Promise<number> {
-  const [announcements, readIds] = await Promise.all([
+  const [announcements, readIds, assignments, submissions] = await Promise.all([
     getAnnouncements(),
     getNotificationReads(userId),
+    getAssignments(),
+    getSubmissions(userId),
   ]);
-  return announcements.filter((a: { id: string }) => !readIds.includes(String(a.id))).length;
+  const unreadAnnouncements = announcements.filter((a: { id: string }) => !readIds.includes(String(a.id))).length;
+
+  const now = Date.now();
+  const weekMs = 7 * 24 * 60 * 60 * 1000;
+  const dueSoon = assignments.filter((a) => {
+    if (!a.due_at) return false;
+    const due = new Date(a.due_at).getTime();
+    if (due < now || due > now + weekMs) return false;
+    const sub = submissions.find((s) => s.assignment_id === a.id);
+    return !sub || sub.status === "draft";
+  }).length;
+
+  return unreadAnnouncements + dueSoon;
+}
+
+/** Day progress for the 31-day reading challenge (1-based, capped). */
+export function getReadingChallengeProgress(startDate = COHORT_COPY.readingChallengeStart, totalDays = COHORT_COPY.readingChallengeDays) {
+  const start = new Date(startDate);
+  start.setHours(0, 0, 0, 0);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const elapsed = Math.floor((today.getTime() - start.getTime()) / (24 * 60 * 60 * 1000)) + 1;
+  const day = Math.min(Math.max(elapsed, 0), totalDays);
+  const pct = totalDays ? Math.round((day / totalDays) * 100) : 0;
+  return { day, totalDays, pct };
 }
 
 export interface CohortPeer {
@@ -436,6 +465,7 @@ export interface ResourceItem {
   url?: string;
   file_path?: string;
   session_id?: string;
+  audience?: "public" | "members";
 }
 
 export async function getResources(): Promise<ResourceItem[]> {
@@ -479,7 +509,7 @@ export async function getResources(): Promise<ResourceItem[]> {
 }
 
 export async function getMember360(memberId: string) {
-  const [memberList, sessions, submissions, assessments, hubPosts] = await Promise.all([
+  const [memberList, sessions, submissions, assessments, hubPosts, assignments] = await Promise.all([
     getMembers(),
     getSessions(),
     getSubmissions(memberId),
@@ -487,9 +517,16 @@ export async function getMember360(memberId: string) {
     hasAdminClient()
       ? createAdminClient().from("hub_posts").select("id").eq("author_id", memberId)
       : Promise.resolve({ data: [] }),
+    getAssignments(),
   ]);
   const member = memberList.find((m) => m.id === memberId);
   if (!member) return null;
+
+  const assignmentMap = new Map(assignments.map((a) => [a.id, a.title]));
+  const submissionsWithTitles = submissions.map((s) => ({
+    ...s,
+    assignment_title: assignmentMap.get(s.assignment_id) ?? `Assignment ${s.assignment_id.slice(0, 8)}…`,
+  }));
 
   const sessionIds = sessions.map((s) => s.id);
   let present = 0;
@@ -515,7 +552,7 @@ export async function getMember360(memberId: string) {
     attendanceTier: attendanceTier(attendanceRate),
     present,
     totalSessions: sessionIds.length,
-    submissions,
+    submissions: submissionsWithTitles,
     assessments,
     hubPostCount: hubPosts.data?.length ?? 0,
   };
@@ -635,6 +672,126 @@ export async function getImpactMetrics() {
     contactMessages: contactMessages,
     avgAttendance: avg,
     attendanceTier: attendanceTier(avg),
+  };
+}
+
+export interface ImpactTrendPoint {
+  label: string;
+  sessions: number;
+}
+
+export interface AtRiskMember {
+  id: string;
+  full_name: string;
+  email: string;
+  attendanceRate: number;
+  tier: ReturnType<typeof attendanceTier>;
+}
+
+export async function getImpactTrends(): Promise<{ sessionTrend: ImpactTrendPoint[]; attendanceBuckets: Record<string, number> }> {
+  if (isDemoMode) {
+    return {
+      sessionTrend: [{ label: "2026-Q1", sessions: demoStore.sessions.length }],
+      attendanceBuckets: { exemplary: 2, satisfactory: 1, at_risk: 0, critical: 0 },
+    };
+  }
+  if (!hasAdminClient()) return { sessionTrend: [], attendanceBuckets: {} };
+
+  const admin = createAdminClient();
+  const [{ data: sessionRows }, members, sessions] = await Promise.all([
+    admin.from("sessions").select("starts_at").order("starts_at"),
+    getMembers(),
+    getSessions(),
+  ]);
+
+  const byMonth = new Map<string, number>();
+  for (const s of sessionRows ?? []) {
+    const d = new Date(String(s.starts_at));
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    byMonth.set(key, (byMonth.get(key) ?? 0) + 1);
+  }
+  const sessionTrend = Array.from(byMonth.entries()).map(([label, count]) => ({ label, sessions: count }));
+
+  const buckets: Record<string, number> = { exemplary: 0, satisfactory: 0, at_risk: 0, critical: 0 };
+  const sessionIds = sessions.map((s) => s.id);
+  for (const m of members) {
+    let present = 0;
+    if (sessionIds.length) {
+      const { data } = await admin
+        .from("attendance")
+        .select("session_id")
+        .eq("user_id", m.id)
+        .eq("status", "present")
+        .in("session_id", sessionIds);
+      present = data?.length ?? 0;
+    }
+    const rate = sessionIds.length ? Math.round((present / sessionIds.length) * 100) : 0;
+    buckets[attendanceTier(rate)]++;
+  }
+
+  return { sessionTrend, attendanceBuckets: buckets };
+}
+
+export async function getAtRiskMembers(): Promise<AtRiskMember[]> {
+  const members = await getMembers();
+  const sessions = await getSessions();
+  const sessionIds = sessions.map((s) => s.id);
+  if (!sessionIds.length) return [];
+
+  const results: AtRiskMember[] = [];
+  if (isDemoMode) {
+    for (const m of members) {
+      let present = 0;
+      demoStore.attendance.forEach((set) => {
+        if (set.has(m.id)) present++;
+      });
+      const rate = Math.round((present / sessionIds.length) * 100);
+      const tier = attendanceTier(rate);
+      if (tier === "at_risk" || tier === "critical") {
+        results.push({ id: m.id, full_name: m.full_name, email: m.email, attendanceRate: rate, tier });
+      }
+    }
+    return results.sort((a, b) => a.attendanceRate - b.attendanceRate);
+  }
+
+  if (!hasAdminClient()) return [];
+  const admin = createAdminClient();
+  for (const m of members) {
+    const { data } = await admin
+      .from("attendance")
+      .select("session_id")
+      .eq("user_id", m.id)
+      .eq("status", "present")
+      .in("session_id", sessionIds);
+    const present = data?.length ?? 0;
+    const rate = Math.round((present / sessionIds.length) * 100);
+    const tier = attendanceTier(rate);
+    if (tier === "at_risk" || tier === "critical") {
+      results.push({ id: m.id, full_name: m.full_name, email: m.email, attendanceRate: rate, tier });
+    }
+  }
+  return results.sort((a, b) => a.attendanceRate - b.attendanceRate);
+}
+
+export async function getAttendanceMatrix() {
+  const [members, sessions] = await Promise.all([getMembers(), getSessions()]);
+  if (isDemoMode) {
+    return {
+      members: members.map((m) => ({ id: m.id, name: m.full_name })),
+      sessions: sessions.map((s) => ({ id: s.id, title: s.title, date: s.starts_at })),
+      matrix: members.map((m) =>
+        sessions.map((s) => (demoStore.attendance.get(s.id)?.has(m.id) ? "present" : "—"))
+      ),
+    };
+  }
+  if (!hasAdminClient()) return { members: [], sessions: [], matrix: [] };
+  const admin = createAdminClient();
+  const { data: rows } = await admin.from("attendance").select("session_id, user_id, status").eq("status", "present");
+  const presentSet = new Set((rows ?? []).map((r) => `${r.user_id}:${r.session_id}`));
+  return {
+    members: members.map((m) => ({ id: m.id, name: m.full_name })),
+    sessions: sessions.map((s) => ({ id: s.id, title: s.title, date: s.starts_at })),
+    matrix: members.map((m) => sessions.map((s) => (presentSet.has(`${m.id}:${s.id}`) ? "present" : "—"))),
   };
 }
 

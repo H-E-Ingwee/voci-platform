@@ -43,6 +43,10 @@ export const metadata: Metadata = {
     description: SITE.tagline,
     images: ["/images/voci-og.svg"],
   },
+  icons: {
+    icon: [{ url: "/images/voci-logo.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/images/voci-logo.svg", type: "image/svg+xml" }],
+  },
 };
 
 export default function RootLayout({

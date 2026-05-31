@@ -82,6 +82,27 @@ export const PUBLIC_EVENTS: PublicEvent[] = [
   },
 ];
 
+const EVENT_TYPE_DESCRIPTIONS: Record<string, string> = {
+  Cohort: "Foundation phase kickoffs and cohort milestones",
+  Session: "Curriculum pillar sessions and skill-building",
+  Workshop: "Hands-on branding and communication workshops",
+  Community: "Hub launches and peer connection events",
+  Summit: "Capstone leadership and assessment reviews",
+  Recruitment: "Information sessions for prospective members",
+};
+
+export function getEventTypeSummary() {
+  const counts = new Map<string, number>();
+  for (const event of PUBLIC_EVENTS) {
+    counts.set(event.type, (counts.get(event.type) ?? 0) + 1);
+  }
+  return Array.from(counts.entries()).map(([type, count]) => ({
+    type,
+    count,
+    desc: EVENT_TYPE_DESCRIPTIONS[type] ?? "VOCI community events",
+  }));
+}
+
 export function googleCalendarUrl(event: PublicEvent): string {
   const start = event.startsAt.replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const end = (event.endsAt ?? event.startsAt).replace(/[-:]/g, "").replace(/\.\d{3}/, "");

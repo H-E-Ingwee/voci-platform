@@ -5,6 +5,9 @@ import { ProgramTabs } from "@/components/marketing/program-tabs";
 import { StatCounter } from "@/components/marketing/stat-counter";
 import { VideoFeature } from "@/components/marketing/video-feature";
 import { CURRICULUM_PILLARS, EXPANSION_PROGRAMS, INITIATIVES } from "@/lib/content/programs-detail";
+import { BRAND } from "@/lib/content/brand";
+import { DarkCtaBand } from "@/components/marketing/sections/dark-cta-band";
+import { publicPageMetadata } from "@/lib/seo/metadata";
 import { Button } from "@/components/ui/button";
 import {
   Megaphone,
@@ -19,7 +22,10 @@ import {
   Target,
 } from "lucide-react";
 
-export const metadata = { title: "Programs" };
+export const metadata = publicPageMetadata(
+  "Programs",
+  "VOCI campus cohort, high school bootcamps, executive leadership, and partnership programmes — communication, branding, and principled leadership."
+);
 
 const pillarIcons: Record<string, any> = {
   communication: Megaphone,
@@ -124,9 +130,8 @@ export default function ProgramsPage() {
           <VideoFeature
             title="Experience the VOCI program story"
             description="Watch how young leaders move from self-discovery to confident, values-led action in the VOCI learning journey."
-            videoSrc="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-            posterSrc="https://images.pexels.com/photos/3184338/pexels-photo-3184338.jpeg?auto=compress&cs=tinysrgb&w=1200"
-            ctaText="Watch the classroom story"
+            posterSrc={BRAND.aboutImageFallback}
+            ctaText="Partner with VOCI"
             ctaHref="/partner"
           />
         </div>
@@ -286,30 +291,13 @@ export default function ProgramsPage() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-[var(--voci-dark-blue)] to-[#1a3a52]">
-        <div className="mx-auto max-w-4xl px-4 text-center">
-          <h2 className="font-display text-4xl md:text-5xl font-bold text-white mb-6 animate-slide-in-down">
-            Ready to Transform Through Leadership?
-          </h2>
-          <p className="text-lg text-white/90 mb-10 leading-relaxed animate-fade-in-up">
-            Whether you&apos;re a high school student, campus executive, or professional seeking growth, VOCI has a program designed for your journey. Join a community of transformative leaders today.
-          </p>
-
-          <div className="flex flex-wrap justify-center gap-4 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-            <Link href="/apply">
-              <Button size="lg" className="btn-pill px-8 bg-[var(--voci-gold)] text-[var(--voci-dark-blue)] hover:bg-white hover:shadow-2xl transition-all duration-300">
-                Apply for Cohort 2 <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </Link>
-            <Link href="/contact">
-              <Button variant="outline" size="lg" className="btn-pill px-8 text-white border-white hover:bg-[var(--voci-red)]">
-                Request Partnership
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
+      <DarkCtaBand
+        title="Ready to Transform Through Leadership?"
+        description="Whether you're a high school student, campus executive, or professional seeking growth, VOCI has a program designed for your journey. Join a community of transformative leaders today."
+        primaryLabel="Apply for Cohort 2"
+        secondaryHref="/partner"
+        secondaryLabel="Request Partnership"
+      />
     </>
   );
 }

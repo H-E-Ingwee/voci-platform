@@ -22,4 +22,14 @@ export const COHORT_COPY = {
   activeRecruitment: "Cohort 2",
   applySubtitle: "Murang'a University of Technology · Cohort 2 · 2026",
   trainedStat: "31+",
+  readingChallengeStart: "2026-01-10",
+  readingChallengeDays: 31,
+} as const;
+
+/** Update hrefs when official VOCI social profiles are confirmed */
+export const SOCIAL_LINKS = {
+  instagram: "https://www.instagram.com/vociglobal",
+  linkedin: "https://www.linkedin.com/company/voice-of-change-initiative",
+  youtube: "https://www.youtube.com/@vociglobal",
+  email: "mailto:vociglobal@gmail.com",
 } as const;

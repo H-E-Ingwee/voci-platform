@@ -8,6 +8,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { createResourceAction, deleteResourceAction } from "@/app/actions/resources";
 import { showToast } from "@/components/ui/toast";
 import type { ResourceItem } from "@/lib/data/portal";
@@ -61,6 +62,12 @@ export function AdminResourcesClient({
           <FormField label="URL">
             <Input name="url" type="url" placeholder="https://…" />
           </FormField>
+          <FormField label="Audience">
+            <Select name="audience" defaultValue="members">
+              <option value="members">Members only</option>
+              <option value="public">Public website</option>
+            </Select>
+          </FormField>
           <FormField label="File upload" className="sm:col-span-2">
             <Input name="file" type="file" />
           </FormField>
@@ -74,7 +81,12 @@ export function AdminResourcesClient({
         {resources.map((r) => (
           <Panel key={r.id} className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="font-semibold">{r.title}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-semibold">{r.title}</p>
+                <Badge variant={r.audience === "public" ? "gold" : "outline"}>
+                  {r.audience === "public" ? "Public" : "Members"}
+                </Badge>
+              </div>
               <p className="text-sm text-[var(--voci-muted)]">{r.pillar} · {r.resource_type}</p>
             </div>
             <Button

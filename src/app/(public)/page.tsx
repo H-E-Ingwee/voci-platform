@@ -10,11 +10,7 @@ import { GalleryTeaser } from "@/components/marketing/gallery-teaser";
 import { DarkCtaBand } from "@/components/marketing/sections/dark-cta-band";
 import { ValueGrid } from "@/components/marketing/sections/value-grid";
 import { SphereCards } from "@/components/marketing/sections/sphere-cards";
-import { BRAND, COHORT_COPY } from "@/lib/content/brand";
-import { MARKETING_SPHERES } from "@/lib/content/spheres";
-import { COHORT_REPORT } from "@/lib/content/cohort-report";
-import { CURRICULUM_PILLARS } from "@/lib/content/programs-detail";
-import { SITE } from "@/lib/constants";
+import { BRAND, COHORT_COPY, SOCIAL_LINKS } from "@/lib/content/brand";
 import {
   Sparkles,
   Heart,
@@ -27,56 +23,32 @@ import {
   CheckCircle,
 } from "lucide-react";
 
-const values = [
-  {
-    name: "Integrity",
-    desc: "Honest and authentic action",
-    color: "text-[var(--voci-blue)]",
-    icon: CheckCircle,
-    bg: "bg-blue-50",
-  },
-  {
-    name: "Excellence",
-    desc: "Highest standards always",
-    color: "text-[var(--voci-red)]",
-    icon: Sparkles,
-    bg: "bg-red-50",
-  },
-  {
-    name: "Empowerment",
-    desc: "Unlock potential for growth",
-    color: "text-[var(--voci-gold)]",
-    icon: Zap,
-    bg: "bg-yellow-50",
-  },
-  {
-    name: "Impact",
-    desc: "Measurable positive change",
-    color: "text-[var(--voci-dark-blue)]",
-    icon: Target,
-    bg: "bg-slate-50",
-  },
-  {
-    name: "Collaboration",
-    desc: "Supportive, influential networks",
-    color: "text-[var(--voci-blue)]",
-    icon: Users,
-    bg: "bg-blue-50",
-  },
-  {
-    name: "Creativity",
-    desc: "Innovative communication",
-    color: "text-[var(--voci-red)]",
-    icon: Lightbulb,
-    bg: "bg-red-50",
-  },
-];
+export const metadata = publicPageMetadata(
+  SITE.fullName,
+  `${SITE.tagline} Apply for ${COHORT_COPY.activeRecruitment} at Murang'a University — communication, branding, and principled leadership.`
+);
+
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE.fullName,
+  alternateName: SITE.name,
+  url: `https://${SITE.site}`,
+  logo: `https://${SITE.site}${BRAND.logo}`,
+  description: SITE.tagline,
+  email: SITE.email,
+  sameAs: [SOCIAL_LINKS.instagram, SOCIAL_LINKS.linkedin, SOCIAL_LINKS.youtube],
+};
 
 const spheres = MARKETING_SPHERES;
 
 export default function HomePage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+      />
       {/* Hero Section */}
       <HomeHero />
 
@@ -205,10 +177,9 @@ export default function HomePage() {
             <VideoFeature
               title="See student transformation in a short story"
               description="A story of how VOCI members discover their voice, lead with purpose, and turn confidence into community impact."
-              videoSrc="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
               posterSrc={BRAND.aboutImageFallback}
-              ctaText="Watch the story"
-              ctaHref="/about"
+              ctaText="Read cohort stories"
+              ctaHref="/impact"
             />
           </div>
         </div>
@@ -281,7 +252,7 @@ export default function HomePage() {
             className="mb-16"
           />
 
-          <ValueGrid values={values} />
+          <ValueGrid values={HOME_VALUES} />
         </div>
       </section>
 

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { PageHero } from "@/components/marketing/page-hero";
 import { SectionHeader } from "@/components/marketing/section-header";
 import { EventsNewsletterForm } from "@/components/marketing/events-newsletter-form";
-import { PUBLIC_EVENTS, googleCalendarUrl } from "@/lib/content/events";
+import { PUBLIC_EVENTS, googleCalendarUrl, getEventTypeSummary } from "@/lib/content/events";
+import { publicPageMetadata } from "@/lib/seo/metadata";
 import { Calendar, MapPin, Users, Megaphone, BookOpen, Heart, Award, Zap } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -15,16 +16,13 @@ const typeIcons: Record<string, LucideIcon> = {
   Recruitment: Zap,
 };
 
-export const metadata = { title: "Events" };
-
-const eventTypes = [
-  { type: "Speaker Series", count: 3, desc: "Industry leaders and changemakers" },
-  { type: "Workshops", count: 5, desc: "Hands-on skill-building sessions" },
-  { type: "Community", count: 4, desc: "Peer and professional connections" },
-  { type: "Competitions", count: 2, desc: "Speaking and pitch showcases" },
-];
+export const metadata = publicPageMetadata(
+  "Events",
+  "VOCI events and engagements — cohort sessions, workshops, hub launches, and recruitment at Murang'a University."
+);
 
 export default function EventsPage() {
+  const eventTypes = getEventTypeSummary();
   return (
     <>
       <PageHero

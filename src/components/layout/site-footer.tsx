@@ -1,13 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { SITE } from "@/lib/constants";
-import { BRAND, COHORT_COPY } from "@/lib/content/brand";
+import { BRAND, COHORT_COPY, SOCIAL_LINKS } from "@/lib/content/brand";
 import { FooterNewsletter } from "@/components/layout/footer-newsletter";
 
 const SOCIAL = [
-  { label: "Instagram", href: "https://instagram.com" },
-  { label: "LinkedIn", href: "https://linkedin.com" },
-  { label: "YouTube", href: "https://youtube.com" },
+  { label: "Instagram", href: SOCIAL_LINKS.instagram },
+  { label: "LinkedIn", href: SOCIAL_LINKS.linkedin },
+  { label: "YouTube", href: SOCIAL_LINKS.youtube },
 ];
 
 export function SiteFooter() {

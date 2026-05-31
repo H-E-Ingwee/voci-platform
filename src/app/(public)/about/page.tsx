@@ -6,6 +6,10 @@ import { SITE } from "@/lib/constants";
 import { SPHERES } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { PartnersMarquee } from "@/components/marketing/partners-marquee";
+import { DarkCtaBand } from "@/components/marketing/sections/dark-cta-band";
+import { ValueGrid } from "@/components/marketing/sections/value-grid";
+import { MARKETING_VALUES } from "@/lib/content/marketing-values";
+import { publicPageMetadata } from "@/lib/seo/metadata";
 import {
   Network,
   Lightbulb,
@@ -21,40 +25,10 @@ import {
   Award,
 } from "lucide-react";
 
-export const metadata = { title: "About Us" };
-
-const values = [
-  {
-    name: "Integrity",
-    desc: "Honest, authentic action and speech in all we do",
-    icon: CheckCircle,
-  },
-  {
-    name: "Excellence",
-    desc: "Highest standards in communication and leadership",
-    icon: Award,
-  },
-  {
-    name: "Empowerment",
-    desc: "Unlocking individual potential for personal and societal growth",
-    icon: Zap,
-  },
-  {
-    name: "Impact",
-    desc: "Prioritizing measurable positive change",
-    icon: Target,
-  },
-  {
-    name: "Collaboration",
-    desc: "Building supportive, influential networks",
-    icon: Network,
-  },
-  {
-    name: "Creativity",
-    desc: "Enabling innovative and creative communication",
-    icon: Sparkles,
-  },
-];
+export const metadata = publicPageMetadata(
+  "About Us",
+  "Learn about the Voice of Change Initiative — our mission, values, spheres of influence, and community-led leadership model at MUT."
+);
 
 const whyParnerships = [
   {
@@ -241,33 +215,7 @@ export default function AboutPage() {
             className="mb-16"
           />
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {values.map((v, idx) => {
-              const Icon = v.icon;
-              const colors = ['bg-blue-50', 'bg-red-50', 'bg-yellow-50', 'bg-purple-50', 'bg-green-50', 'bg-orange-50'];
-              const borderColors = ['border-[var(--voci-blue)]', 'border-[var(--voci-red)]', 'border-[var(--voci-gold)]', 'border-purple-400', 'border-green-400', 'border-orange-400'];
-              
-              return (
-                <div
-                  key={v.name}
-                  className="animate-fade-in-up card-hover group"
-                  style={{ animationDelay: `${idx * 0.08}s` }}
-                >
-                  <div className={`rounded-2xl border-2 ${borderColors[idx]} ${colors[idx]} p-8 h-full hover:shadow-xl hover:scale-105 transition-all duration-300`}>
-                    <div className="flex items-start gap-4 mb-4">
-                      <div className="p-3 rounded-lg bg-white/80 border border-current">
-                        <Icon className="w-6 h-6 text-current flex-shrink-0" />
-                      </div>
-                      <h4 className="font-display font-bold text-xl text-[var(--voci-dark-blue)]">
-                        {v.name}
-                      </h4>
-                    </div>
-                    <p className="text-[var(--voci-gray-text)] leading-relaxed">{v.desc}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <ValueGrid values={MARKETING_VALUES} />
         </div>
       </section>
 
@@ -553,41 +501,13 @@ export default function AboutPage() {
 
       <PartnersMarquee title="OUR PARTNERS" />
 
-      {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-[var(--voci-dark-blue)] to-[#1a3a52]">
-        <div className="mx-auto max-w-5xl px-4">
-          <div className="text-center">
-            <h2 className="font-display text-4xl md:text-5xl font-bold text-white mb-6 animate-slide-in-down">
-              Ready to Join the Movement?
-            </h2>
-            <p className="text-lg text-white/90 mb-12 max-w-2xl mx-auto leading-relaxed animate-fade-in-up">
-              Whether you&apos;re an emerging leader, seasoned professional, organization, or institution—there&apos;s a place for you in VOCI. Together, we&apos;re building a global network of transformative communicators and principled leaders.
-            </p>
-
-            <div className="flex flex-wrap justify-center gap-4 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-              <Link href="/apply">
-                <Button size="lg" className="btn-pill px-8 bg-[var(--voci-gold)] text-[var(--voci-dark-blue)] hover:bg-white hover:shadow-2xl transition-all duration-300">
-                  Get Involved <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-              </Link>
-              <Link href="/programs">
-                <Button variant="outline" size="lg" className="btn-pill px-8 text-white border-white hover:bg-white hover:text-[var(--voci-dark-blue)]">
-                  Explore Programs
-                </Button>
-              </Link>
-              <Link href="/contact">
-                <Button variant="outline" size="lg" className="btn-pill px-8 text-white border-white hover:bg-[var(--voci-gold)] hover:text-[var(--voci-dark-blue)]">
-                  Contact Us
-                </Button>
-              </Link>
-            </div>
-
-            <p className="text-white/70 text-sm mt-8 italic">
-              "Your voice is your power. Use it to inspire, lead, and change the world."
-            </p>
-          </div>
-        </div>
-      </section>
+      <DarkCtaBand
+        title="Ready to Join the Movement?"
+        description="Whether you're an emerging leader, seasoned professional, organization, or institution—there's a place for you in VOCI. Together, we're building a global network of transformative communicators and principled leaders."
+        primaryLabel="Get Involved"
+        secondaryHref="/programs"
+        secondaryLabel="Explore Programs"
+      />
     </>
   );
 }

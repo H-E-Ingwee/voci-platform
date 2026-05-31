@@ -8,6 +8,9 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, hasAdminClient } from "@/lib/supabase/admin";
 import { uploadPublicFile } from "@/lib/storage";
 import { isStaff } from "@/lib/types";
+import { sendGradeNotification } from "@/lib/email";
+import { logAudit } from "@/lib/data/audit";
+import { getAssignments } from "@/lib/data/portal";
 
 export async function submitAssignmentAction(formData: FormData) {
   const profile = await getCurrentProfile();
@@ -90,6 +93,13 @@ export async function gradeSubmissionAction(formData: FormData) {
 
   if (!hasAdminClient()) return { error: "Supabase not configured." };
   const admin = createAdminClient();
+
+  const { data: submission } = await admin
+    .from("submissions")
+    .select("*, profiles(full_name, email)")
+    .eq("id", id)
+    .single();
+
   const { error } = await admin
     .from("submissions")
     .update({
@@ -101,6 +111,24 @@ export async function gradeSubmissionAction(formData: FormData) {
     })
     .eq("id", id);
   if (error) return { error: error.message };
+
+  if (submission) {
+    const assignments = await getAssignments();
+    const assignmentTitle =
+      assignments.find((a) => a.id === submission.assignment_id)?.title ?? "Assignment";
+    const memberProfile = submission.profiles as { full_name?: string; email?: string } | null;
+    if (memberProfile?.email) {
+      await sendGradeNotification(
+        memberProfile.email,
+        memberProfile.full_name ?? "Member",
+        assignmentTitle,
+        grade,
+        feedback
+      );
+    }
+  }
+
+  await logAudit(profile.id, "grade", "submission", id, { grade });
   revalidatePath("/admin/assignments");
   revalidatePath("/portal/assignments");
   return { success: true };

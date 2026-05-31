@@ -31,6 +31,8 @@ export default async function GrowthPage() {
   const profile = await getCurrentProfile();
   const assessments = await getVoiceAssessments(profile?.id);
   const assessment = assessments[0];
+  const previous = assessments[1];
+  const scoreTrend = previous ? assessment.total_score - previous.total_score : null;
 
   return (
     <div>

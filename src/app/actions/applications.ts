@@ -6,10 +6,11 @@ import { createAdminClient, hasAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth";
 import { generateRef } from "@/lib/utils";
-import { sendApplicationDecision } from "@/lib/email";
+import { sendApplicationDecision, sendStaffAlert } from "@/lib/email";
 import { logAudit } from "@/lib/data/audit";
 import { revalidatePath } from "next/cache";
 import { COHORT_ID } from "@/lib/data/portal";
+import { isStaff } from "@/lib/types";
 
 export async function submitApplicationAction(formData: FormData) {
   const data = {
@@ -49,12 +50,13 @@ export async function submitApplicationAction(formData: FormData) {
   const ref_code = generateRef("VOCI/MEM/APP");
   const { error } = await supabase.from("applications").insert({ ...data, ref_code });
   if (error) return { error: error.message };
+  await sendStaffAlert("New application", `${data.full_name} (${data.email}) submitted application ${ref_code}.`);
   return { success: true, ref: ref_code };
 }
 
 export async function reviewApplicationAction(formData: FormData) {
   const profile = await getCurrentProfile();
-  if (!profile) return { error: "Unauthorized" };
+  if (!profile || !isStaff(profile.role)) return { error: "Unauthorized" };
 
   const id = String(formData.get("id"));
   const status = String(formData.get("status")) as "approved" | "declined" | "waitlisted";

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createPartnerInquiry } from "@/lib/demo-store";
 import { isDemoMode } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
+import { sendStaffAlert } from "@/lib/email";
 
 export async function submitPartnerAction(formData: FormData) {
   const data = {
@@ -29,6 +30,7 @@ export async function submitPartnerAction(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.from("partner_inquiries").insert(data);
   if (error) return { error: error.message };
+  await sendStaffAlert("New partner inquiry", `${data.org_name} — ${data.contact_name} (${data.email})`);
   revalidatePath("/admin/messages");
   return { success: true };
 }

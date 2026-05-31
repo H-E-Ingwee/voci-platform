@@ -3,6 +3,7 @@
 import { isDemoMode } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { sendStaffAlert } from "@/lib/email";
 
 export async function submitContactAction(formData: FormData) {
   const row = {
@@ -22,6 +23,7 @@ export async function submitContactAction(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.from("contact_messages").insert(row);
   if (error) return { error: error.message };
+  await sendStaffAlert("New contact message", `${row.name} (${row.email}): ${row.subject}`);
   revalidatePath("/admin/messages");
   return { success: true };
 }

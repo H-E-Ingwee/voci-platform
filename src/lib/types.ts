@@ -123,6 +123,8 @@ export interface HubPost {
   title?: string;
   body: string;
   created_at: string;
+  pinned?: boolean;
+  status?: "active" | "hidden" | "flagged";
 }
 
 export interface PartnerInquiry {
