@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { LoginForm } from "@/components/auth/login-form";
 import { isDemoMode } from "@/lib/config";
 import { DEMO_USERS } from "@/lib/constants";
 import { BRAND } from "@/lib/content/brand";
 import Image from "next/image";
+
+export const metadata: Metadata = {
+  title: "Member Login",
+  description: "Sign in to the VOCI Member & Leader Portal to access sessions, assignments, growth tracking, and community.",
+};
 
 export default async function LoginPage({
   searchParams,

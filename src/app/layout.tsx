@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Montserrat, Open_Sans } from "next/font/google";
 import "./globals.css";
 import { SITE } from "@/lib/constants";
@@ -57,6 +58,23 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${montserrat.variable} ${openSans.variable} h-full scroll-smooth`}>
       <body className="min-h-full flex flex-col antialiased">
+        <Script
+          async
+          src="https://www.googletagmanager.com/gtag/js?id=G-XLE3FNV91Y"
+          strategy="afterInteractive"
+        />
+        <Script
+          id="ga-gtag"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', 'G-XLE3FNV91Y');
+            `,
+          }}
+        />
         {children}
         <ToastContainer />
       </body>
