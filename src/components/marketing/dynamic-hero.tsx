@@ -65,9 +65,16 @@ export function DynamicHero({
 
       <div className="relative z-10 mx-auto flex min-h-[88vh] max-w-6xl flex-col justify-center px-4 py-28 text-center">
         <div className={`transition-all duration-700 ${loaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
-          <div className="mx-auto inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2 text-sm font-semibold text-white/90 backdrop-blur-sm">
-            <Sparkles className="h-4 w-4 text-[var(--voci-gold)]" />
-            Empowering voices with clarity, confidence, and purpose
+          <div className="mx-auto flex flex-wrap items-center justify-center gap-2">
+            <div className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2 text-sm font-semibold text-white/90 backdrop-blur-sm">
+              <Sparkles className="h-4 w-4 text-[var(--voci-gold)]" />
+              Empowering voices with clarity, confidence, and purpose
+            </div>
+            {!videoUrl && (
+              <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/80 backdrop-blur-sm">
+                Highlight video coming soon
+              </span>
+            )}
           </div>
 
           <h1 className="mt-8 font-display text-5xl font-bold leading-tight text-white md:text-6xl lg:text-7xl">

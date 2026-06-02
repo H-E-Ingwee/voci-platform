@@ -7,41 +7,8 @@ import { useEffect, useState } from "react";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { SITE } from "@/lib/constants";
 import { BRAND, COHORT_COPY } from "@/lib/content/brand";
+import { NAV_GROUPS } from "@/lib/content/site-nav";
 import { cn } from "@/lib/utils";
-
-const navGroups = [
-  {
-    label: "About",
-    links: [
-      { href: "/about", label: "About Us" },
-      { href: "/team", label: "Team" },
-      { href: "/leadership", label: "Leadership" },
-    ],
-  },
-  {
-    label: "Programs",
-    links: [
-      { href: "/programs", label: "Programs" },
-      { href: "/events", label: "Events" },
-      { href: "/cohort-report", label: COHORT_COPY.reportLabel },
-    ],
-  },
-  {
-    label: "Impact",
-    links: [
-      { href: "/impact", label: "Impact" },
-      { href: "/gallery", label: "Gallery" },
-    ],
-  },
-  {
-    label: "Connect",
-    links: [
-      { href: "/contact", label: "Contact" },
-      { href: "/partner", label: "Partner" },
-      { href: "/resources", label: "Resources" },
-    ],
-  },
-];
 
 const hideStickyPaths = ["/apply", "/login"];
 
@@ -102,7 +69,7 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
             >
               Home
             </Link>
-            {navGroups.map((group) => (
+            {NAV_GROUPS.map((group) => (
               <div key={group.label} className="group relative">
                 <button
                   type="button"
@@ -165,7 +132,7 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
               >
                 Home
               </Link>
-              {navGroups.map((group) => (
+              {NAV_GROUPS.map((group) => (
                 <div key={group.label}>
                   <button
                     type="button"

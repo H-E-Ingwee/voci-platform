@@ -6,7 +6,12 @@ import { Badge } from "@/components/ui/badge";
 import { ExternalLink } from "lucide-react";
 import { getPublicResources, getMemberResourcesPreview } from "@/lib/data/public-resources";
 
-export const metadata = { title: "Resources" };
+import { publicPageMetadata } from "@/lib/seo/metadata";
+
+export const metadata = publicPageMetadata(
+  "Resources",
+  "Public worksheets, policy excerpts, and member-preview materials from the VOCI programme library."
+);
 
 export default async function ResourcesPage() {
   const [publicResources, memberPreview] = await Promise.all([

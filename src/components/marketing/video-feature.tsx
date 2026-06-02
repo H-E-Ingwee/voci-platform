@@ -65,8 +65,8 @@ export function VideoFeature({
           ) : (
             <div className="relative h-full min-h-[320px]">
               <Image src={poster} alt={title} fill className="object-cover" unoptimized={poster.startsWith("http")} />
-              <div className="pointer-events-none absolute inset-0 bg-black/30" />
-              {hasVideo && (
+              <div className="pointer-events-none absolute inset-0 bg-black/40" />
+              {hasVideo ? (
                 <button
                   type="button"
                   aria-label="Play video"
@@ -75,6 +75,18 @@ export function VideoFeature({
                 >
                   <Play className="h-8 w-8" />
                 </button>
+              ) : (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-white/40 bg-white/10 backdrop-blur-sm">
+                    <Play className="h-7 w-7 text-white/90" />
+                  </div>
+                  <p className="rounded-full bg-white/95 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[var(--voci-dark-blue)]">
+                    Video coming soon
+                  </p>
+                  <p className="max-w-xs text-sm text-white/90">
+                    Cohort highlights reel in production — explore the gallery and cohort report meanwhile.
+                  </p>
+                </div>
               )}
             </div>
           )}

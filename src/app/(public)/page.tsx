@@ -8,26 +8,13 @@ import { PartnersMarquee } from "@/components/marketing/partners-marquee";
 import { HomeTestimonials } from "@/components/marketing/home-testimonials";
 import { GalleryTeaser } from "@/components/marketing/gallery-teaser";
 import { DarkCtaBand } from "@/components/marketing/sections/dark-cta-band";
-import { ValueGrid } from "@/components/marketing/sections/value-grid";
-import { SphereCards } from "@/components/marketing/sections/sphere-cards";
 import { BRAND, COHORT_COPY, SOCIAL_LINKS } from "@/lib/content/brand";
-import { MARKETING_SPHERES } from "@/lib/content/spheres";
 import { COHORT_REPORT } from "@/lib/content/cohort-report";
 import { CURRICULUM_PILLARS } from "@/lib/content/programs-detail";
+import { PUBLIC_IMPACT_COUNTERS } from "@/lib/content/public-impact";
 import { SITE } from "@/lib/constants";
 import { publicPageMetadata } from "@/lib/seo/metadata";
-import { HOME_VALUES } from "@/lib/content/marketing-values";
-import {
-  Sparkles,
-  Heart,
-  Target,
-  Users,
-  Zap,
-  Lightbulb,
-  Globe,
-  ArrowRight,
-  CheckCircle,
-} from "lucide-react";
+import { Target, Zap, ArrowRight } from "lucide-react";
 
 export const metadata = publicPageMetadata(
   SITE.fullName,
@@ -45,8 +32,6 @@ const organizationJsonLd = {
   email: SITE.email,
   sameAs: [SOCIAL_LINKS.instagram, SOCIAL_LINKS.linkedin, SOCIAL_LINKS.youtube],
 };
-
-const spheres = MARKETING_SPHERES;
 
 export default function HomePage() {
   return (
@@ -169,12 +154,7 @@ export default function HomePage() {
               </p>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                {[
-                  { label: "Sessions Delivered", end: "15+" },
-                  { label: "VOCI Hubs", end: "4" },
-                  { label: "Curriculum Pillars", end: "3" },
-                  { label: "Challenge Days", end: "31" },
-                ].map((stat) => (
+                {PUBLIC_IMPACT_COUNTERS.map((stat) => (
                   <StatCounter key={stat.label} end={stat.end} label={stat.label} />
                 ))}
               </div>
@@ -248,96 +228,42 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Core Values Section */}
-      <section className="section-pattern py-20 bg-white">
-        <div className="mx-auto max-w-6xl px-4">
-          <SectionHeader
-            subtitle="PRINCIPLES"
-            subtitleClass="text-[var(--voci-blue)]"
-            title="Six Core Values Guide Everything We Do"
-            className="mb-16"
-          />
-
-          <ValueGrid values={HOME_VALUES} />
-        </div>
-      </section>
-
-      {/* Spheres of Influence Section */}
+      {/* Curriculum preview */}
       <section className="py-20 bg-gradient-to-b from-[var(--voci-light-blue)] to-white">
         <div className="mx-auto max-w-6xl px-4">
           <SectionHeader
-            subtitle="REACH"
-            subtitleClass="text-[var(--voci-red)]"
-            title="Eight Spheres of Influence"
-            className="mb-16"
-          />
-
-          <SphereCards spheres={spheres} />
-        </div>
-      </section>
-
-      {/* What We Offer Section */}
-      <section className="py-20 bg-white">
-        <div className="mx-auto max-w-6xl px-4">
-          <SectionHeader
-            subtitle="SERVICES"
+            subtitle="PROGRAMS"
             subtitleClass="text-[var(--voci-blue)]"
-            title="Transformative Programs & Initiatives"
-            className="mb-16"
+            title="Three curriculum pillars"
+            description="Communication, personal branding, and principled leadership — explore the full journey."
+            className="mb-12"
           />
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              {
-                title: "Leadership Development",
-                desc: "Multi-day leadership academies focusing on principled leadership and vision setting",
-                icon: Heart,
-              },
-              {
-                title: "Communication Mastery",
-                desc: "Public speaking, storytelling, and pitch design training for impactful communication",
-                icon: Sparkles,
-              },
-              {
-                title: "Personal Branding",
-                desc: "Authentic brand development and strategic positioning in your sphere of influence",
-                icon: Globe,
-              },
-              {
-                title: "Mentorship & Coaching",
-                desc: "One-on-one and group mentorship connecting you with experienced leaders",
-                icon: Users,
-              },
-              {
-                title: "Advocacy & Policy",
-                desc: "Equipping young voices for meaningful participation in decision-making",
-                icon: Target,
-              },
-              {
-                title: "Community Impact",
-                desc: "Support for sustainable livelihood and empowerment initiatives",
-                icon: Zap,
-              },
-            ].map((item, idx) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="animate-fade-in-up card-hover group"
-                  style={{ animationDelay: `${idx * 0.08}s` }}
-                >
-                  <div className="rounded-xl bg-gradient-to-br from-white to-gray-50 p-6 border border-gray-200 h-full">
-                    <div className="flex items-center justify-center w-12 h-12 rounded-lg bg-[var(--voci-blue)]/10 mb-4 group-hover:bg-[var(--voci-gold)]/20 transition-colors">
-                      <Icon className="w-6 h-6 text-[var(--voci-blue)] group-hover:text-[var(--voci-gold)]" />
-                    </div>
-                    <h4 className="font-display font-bold text-[var(--voci-dark-blue)] mb-2">
-                      {item.title}
-                    </h4>
-                    <p className="text-sm text-[var(--voci-gray-text)]">{item.desc}</p>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="grid gap-6 md:grid-cols-3">
+            {CURRICULUM_PILLARS.map((pillar, idx) => (
+              <div
+                key={pillar.id}
+                className="rounded-2xl border border-[var(--voci-border)] bg-white p-6 shadow-sm transition hover:shadow-md"
+              >
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--voci-gold)]">
+                  Pillar {idx + 1}
+                </p>
+                <h3 className="mt-2 font-display text-lg font-bold text-[var(--voci-dark-blue)]">{pillar.title}</h3>
+                <p className="mt-2 text-sm text-[var(--voci-gray-text)]">{pillar.summary}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-10 flex flex-wrap justify-center gap-4">
+            <Link href="/programs">
+              <Button size="lg" className="btn-pill gap-2 bg-[var(--voci-blue)] text-white">
+                View all programs
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+            <Link href="/about">
+              <Button variant="outline" size="lg" className="btn-pill">
+                Our values & spheres
+              </Button>
+            </Link>
           </div>
         </div>
       </section>

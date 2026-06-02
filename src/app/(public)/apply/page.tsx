@@ -11,6 +11,7 @@ import { FormStepper } from "@/components/ui/form-stepper";
 import { FormField } from "@/components/ui/form-field";
 import { PageHero } from "@/components/marketing/page-hero";
 import { COHORT_COPY } from "@/lib/content/brand";
+import { ApplyFaq } from "@/components/marketing/apply-faq";
 import { showToast } from "@/components/ui/toast";
 import { SPHERES } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -116,13 +117,14 @@ export default function ApplyPage() {
   return (
     <>
       <PageHero title="Member Application" subtitle={COHORT_COPY.applySubtitle} />
-      <div className="mx-auto max-w-2xl px-4 py-12">
-        <p className="mb-6 text-center text-sm text-[var(--voci-muted)]">
-          Applications reviewed within 7 days ·{" "}
+      <div className="mx-auto max-w-6xl px-4 py-12">
+        <p className="mb-8 text-center text-sm text-[var(--voci-muted)]">
+          Applications reviewed within 7 business days ·{" "}
           <Link href="/privacy" className="text-[var(--voci-blue)] hover:underline">
             Privacy policy
           </Link>
         </p>
+        <div className="grid gap-10 lg:grid-cols-[1fr_340px] lg:items-start">
         <FormCard>
           <FormStepper steps={STEPS} current={step} />
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -229,6 +231,10 @@ export default function ApplyPage() {
             </div>
           </form>
         </FormCard>
+        <aside className="lg:sticky lg:top-24">
+          <ApplyFaq />
+        </aside>
+        </div>
       </div>
     </>
   );

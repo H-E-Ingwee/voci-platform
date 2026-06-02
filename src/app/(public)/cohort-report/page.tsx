@@ -4,7 +4,12 @@ import { SectionHeader } from "@/components/marketing/section-header";
 import { COHORT_REPORT } from "@/lib/content/cohort-report";
 import { Button } from "@/components/ui/button";
 
-export const metadata = { title: "Cohort 1 Progress Report" };
+import { publicPageMetadata } from "@/lib/seo/metadata";
+
+export const metadata = publicPageMetadata(
+  "Cohort 1 Progress Report",
+  "VOCI Cohort 1 outcomes at MUT — sessions, hubs, curriculum pillars, and the path to Cohort 2."
+);
 
 export default function CohortReportPage() {
   return (

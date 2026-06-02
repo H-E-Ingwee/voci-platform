@@ -1,14 +1,16 @@
 import Link from "next/link";
 import Image from "next/image";
+import { Instagram, Linkedin, Youtube } from "lucide-react";
 import { SITE } from "@/lib/constants";
 import { BRAND, COHORT_COPY, SOCIAL_LINKS } from "@/lib/content/brand";
+import { FOOTER_EXPLORE, FOOTER_GET_INVOLVED } from "@/lib/content/site-nav";
 import { FooterNewsletter } from "@/components/layout/footer-newsletter";
 
 const SOCIAL = [
-  { label: "Instagram", href: SOCIAL_LINKS.instagram },
-  { label: "LinkedIn", href: SOCIAL_LINKS.linkedin },
-  { label: "YouTube", href: SOCIAL_LINKS.youtube },
-];
+  { label: "Instagram", href: SOCIAL_LINKS.instagram, Icon: Instagram },
+  { label: "LinkedIn", href: SOCIAL_LINKS.linkedin, Icon: Linkedin },
+  { label: "YouTube", href: SOCIAL_LINKS.youtube, Icon: Youtube },
+] as const;
 
 export function SiteFooter() {
   return (
@@ -43,9 +45,10 @@ export function SiteFooter() {
                   href={s.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs font-semibold uppercase tracking-wide text-white/70 hover:text-[var(--voci-gold)]"
+                  aria-label={s.label}
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-[var(--voci-gold)] hover:text-[var(--voci-dark-blue)]"
                 >
-                  {s.label}
+                  <s.Icon className="h-5 w-5" />
                 </a>
               ))}
             </div>
@@ -53,30 +56,35 @@ export function SiteFooter() {
           <div>
             <p className="section-subtitle text-[var(--voci-gold)]">Explore</p>
             <ul className="mt-3 space-y-2 text-sm text-white/85">
-              <li><Link href="/about" className="hover:text-[var(--voci-gold)]">About Us</Link></li>
-              <li><Link href="/programs" className="hover:text-[var(--voci-gold)]">Programs</Link></li>
-              <li><Link href="/events" className="hover:text-[var(--voci-gold)]">Events</Link></li>
-              <li><Link href="/cohort-report" className="hover:text-[var(--voci-gold)]">{COHORT_COPY.reportLabel}</Link></li>
-              <li><Link href="/leadership" className="hover:text-[var(--voci-gold)]">Leadership</Link></li>
+              {FOOTER_EXPLORE.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="hover:text-[var(--voci-gold)]">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
           <div>
             <p className="section-subtitle text-[var(--voci-gold)]">Get Involved</p>
             <ul className="mt-3 space-y-2 text-sm text-white/85">
-              <li>
-                <Link href="/apply" className="hover:text-[var(--voci-gold)]">
-                  Apply — {COHORT_COPY.activeRecruitment}
-                </Link>
-              </li>
-              <li><Link href="/partner" className="hover:text-[var(--voci-gold)]">Partner with VOCI</Link></li>
-              <li><Link href="/login" className="hover:text-[var(--voci-gold)]">Member Portal</Link></li>
-              <li><Link href="/team" className="hover:text-[var(--voci-gold)]">Our Team</Link></li>
+              {FOOTER_GET_INVOLVED.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="hover:text-[var(--voci-gold)]">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
           <div>
             <p className="section-subtitle text-[var(--voci-gold)]">Stay connected</p>
             <ul className="mt-3 space-y-2 text-sm text-white/85">
-              <li>{SITE.email}</li>
+              <li>
+                <a href={`mailto:${SITE.email}`} className="hover:text-[var(--voci-gold)]">
+                  {SITE.email}
+                </a>
+              </li>
               <li>{SITE.site}</li>
               <li>{SITE.phone}</li>
               <li>Murang&apos;a University of Technology, Kenya</li>
@@ -85,10 +93,16 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/60">
-          <p>© {new Date().getFullYear()} {SITE.fullName}. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} {SITE.fullName}. All rights reserved.
+          </p>
           <div className="flex gap-4">
-            <Link href="/privacy" className="hover:text-white">Privacy</Link>
-            <Link href="/terms" className="hover:text-white">Terms</Link>
+            <Link href="/privacy" className="hover:text-white">
+              Privacy
+            </Link>
+            <Link href="/terms" className="hover:text-white">
+              Terms
+            </Link>
           </div>
         </div>
       </div>

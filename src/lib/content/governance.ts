@@ -46,9 +46,37 @@ export const EXECUTIVE_TEAM = [
     name: "Brian H. E. Ingwee",
     title: "Founder & President",
     bio: "Sets strategic vision, serves as primary spokesperson, and oversees VOCI operations. Leads partnerships and curriculum direction for Cohort 1 at MUT.",
-    image: "/images/voci-logo.png",
+    portraitIndex: 0,
   },
-];
+] as const;
+
+/** Cohort 1 chapter leadership — portraits from session gallery */
+export const CHAPTER_LEADERS = [
+  {
+    name: "Programs & Events Lead",
+    title: "National Programs Coordinator",
+    bio: "Coordinates session delivery, cohort calendar, and facilitator support for MUT Cohort 1.",
+    portraitIndex: 1,
+  },
+  {
+    name: "Membership & Communications Lead",
+    title: "Chapter Communications",
+    bio: "Drives member engagement, hub coordination, and cohort storytelling across channels.",
+    portraitIndex: 2,
+  },
+  {
+    name: "Business & Entrepreneurship Hub",
+    title: "Hub Coordinator",
+    bio: "Leads enterprise-focused peer learning and weekly hub outputs for business-minded members.",
+    portraitIndex: 3,
+  },
+  {
+    name: "Community Advocacy Hub",
+    title: "Hub Coordinator",
+    bio: "Connects civic engagement projects with VOCI values and local community partners.",
+    portraitIndex: 4,
+  },
+] as const;
 
 export const GOVERNANCE_PRINCIPLES = [
   { title: "Servant Leadership", desc: "Authority exercised with humility for the flourishing of members and communities." },

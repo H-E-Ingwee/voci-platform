@@ -5,7 +5,8 @@ import { VideoFeature } from "@/components/marketing/video-feature";
 import { StatCounter } from "@/components/marketing/stat-counter";
 import { ImpactTestimonials } from "@/components/marketing/impact-testimonials";
 import { DarkCtaBand } from "@/components/marketing/sections/dark-cta-band";
-import { COHORT_REPORT } from "@/lib/content/cohort-report";
+import { getPublicImpactStats, PUBLIC_IMPACT_CARDS, PUBLIC_IMPACT_COUNTERS } from "@/lib/content/public-impact";
+import { getMarketingHeroImage } from "@/lib/content/hero-media";
 import { BRAND } from "@/lib/content/brand";
 import { Button } from "@/components/ui/button";
 import { PartnersMarquee } from "@/components/marketing/partners-marquee";
@@ -24,32 +25,7 @@ export const metadata = publicPageMetadata(
   "Measurable outcomes from VOCI Cohort 1 — sessions, hubs, reading challenge, and participant transformation at MUT."
 );
 
-const impactMetrics = [
-  {
-    icon: Users,
-    value: "31",
-    label: "Active Participants",
-    desc: "Growing community of transformative leaders",
-  },
-  {
-    icon: Award,
-    value: "15+",
-    label: "Sessions Delivered",
-    desc: "Transformative learning experiences",
-  },
-  {
-    icon: TrendingUp,
-    value: "4",
-    label: "VOCI Hubs",
-    desc: "Sector-focused impact networks",
-  },
-  {
-    icon: BookOpen,
-    value: "31",
-    label: "Reading Challenge",
-    desc: "Intellectual growth commitment",
-  },
-];
+const IMPACT_ICONS = [Users, Award, TrendingUp, BookOpen] as const;
 
 const communityEngagement = [
   { metric: "15+", label: "Workshops & trainings", desc: "Held with CBOs, churches, and community groups" },
@@ -58,13 +34,16 @@ const communityEngagement = [
   { metric: "5", label: "Partnership agreements", desc: "Signed MoUs with key organizations" },
 ];
 
-export default function ImpactPage() {
+export default async function ImpactPage() {
+  const stats = getPublicImpactStats();
+  const heroImage = await getMarketingHeroImage();
+
   return (
     <>
       <PageHero
         title="Impact & Outcomes"
-        subtitle={`${COHORT_REPORT.cohort} · ${COHORT_REPORT.campus}`}
-        image={BRAND.aboutImageFallback}
+        subtitle={`${stats.cohort} · ${stats.campus}`}
+        image={heroImage}
       >
         <div className="mt-10 flex flex-wrap justify-center gap-4">
           <Link href="/programs">
@@ -83,8 +62,8 @@ export default function ImpactPage() {
       <section className="py-12 bg-[var(--voci-light-blue)]/30">
         <div className="mx-auto max-w-6xl px-4">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {impactMetrics.map((metric, idx) => {
-              const Icon = metric.icon;
+            {PUBLIC_IMPACT_CARDS.map((metric, idx) => {
+              const Icon = IMPACT_ICONS[idx] ?? Users;
               return (
                 <div
                   key={metric.label}
@@ -116,10 +95,9 @@ export default function ImpactPage() {
                 The strongest proof is both qualitative and quantitative. This section brings together measurable metrics and participant stories that reflect long-term transformation.
               </p>
               <div className="grid gap-4 sm:grid-cols-2">
-                <StatCounter end="15+" label="Sessions Delivered" />
-                <StatCounter end="4" label="VOCI Hubs" />
-                <StatCounter end="31+" label="Members Engaged" />
-                <StatCounter end="100+" label="Peer Connections" />
+                {PUBLIC_IMPACT_COUNTERS.map((c) => (
+                  <StatCounter key={c.label} end={c.end} label={c.label} />
+                ))}
               </div>
             </div>
             <VideoFeature

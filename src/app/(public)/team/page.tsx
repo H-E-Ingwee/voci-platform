@@ -1,51 +1,79 @@
-import Image from "next/image";
 import Link from "next/link";
 import { PageHero } from "@/components/marketing/page-hero";
 import { SectionHeader } from "@/components/marketing/section-header";
-import { EXECUTIVE_TEAM } from "@/lib/content/governance";
+import { TeamMemberCard } from "@/components/marketing/team-member-card";
+import { EXECUTIVE_TEAM, CHAPTER_LEADERS } from "@/lib/content/governance";
+import { withGalleryPortraits } from "@/lib/content/marketing-portraits";
+import { getMarketingHeroImage } from "@/lib/content/hero-media";
 import { Button } from "@/components/ui/button";
+import { publicPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata = { title: "Our Team" };
+export const metadata = publicPageMetadata(
+  "Our Team",
+  "Meet VOCI's founder, chapter coordinators, and hub leads driving Cohort 1 at Murang'a University."
+);
 
-export default function TeamPage() {
+export default async function TeamPage() {
+  const [heroImage, executives, chapterLeaders] = await Promise.all([
+    getMarketingHeroImage(),
+    withGalleryPortraits([...EXECUTIVE_TEAM]),
+    withGalleryPortraits([...CHAPTER_LEADERS]),
+  ]);
+
   return (
     <>
       <PageHero
         title="Our Transformative Leadership"
-        subtitle="Meet the visionaries guiding VOCI and explore our strategic roadmap for global impact."
+        subtitle="The people guiding VOCI at MUT — from global vision to campus delivery."
+        image={heroImage}
       />
 
-      <section className="mx-auto max-w-6xl px-4 py-12">
+      <section className="mx-auto max-w-6xl px-4 py-16">
         <SectionHeader
           subtitle="EXECUTIVE LEADERSHIP"
           subtitleClass="text-[var(--voci-red)]"
-          title="The Core Visionaries Driving VOCI's Mission"
+          title="Founding leadership"
+          description="Strategic direction, partnerships, and curriculum for Cohort 1."
+          className="mb-10"
         />
-        <div className="mx-auto grid max-w-md gap-8">
-          {EXECUTIVE_TEAM.map((m) => (
-            <div key={m.name} className="rounded-2xl bg-[var(--voci-light-blue)] p-8 text-center shadow-sm">
-              <Image
-                src={m.image}
-                alt={m.name}
-                width={120}
-                height={120}
-                className="mx-auto rounded-full border-4 border-[var(--voci-blue)]"
-              />
-              <h3 className="mt-4 font-display text-xl font-bold">{m.name}</h3>
-              <p className="text-sm font-bold text-[var(--voci-red)]">{m.title}</p>
-              <p className="mt-3 text-sm text-[var(--voci-gray-text)]">{m.bio}</p>
-            </div>
+        <div className="grid gap-6 md:grid-cols-2">
+          {executives.map((m) => (
+            <TeamMemberCard key={m.name} {...m} featured />
           ))}
         </div>
 
-        <div className="mt-16 rounded-2xl bg-[var(--voci-dark-blue)] p-8 text-center text-white">
-          <h3 className="font-display text-xl font-bold">Join the movement</h3>
-          <p className="mt-2 text-sm text-white/80">
-            Cohort 2 recruitment and ELT expansion — apply or partner with VOCI.
+        <SectionHeader
+          subtitle="COHORT 1"
+          subtitleClass="text-[var(--voci-blue)]"
+          title="Chapter & hub coordinators"
+          description="Session photos represent our active leaders until dedicated portraits are published."
+          className="mb-10 mt-20"
+        />
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
+          {chapterLeaders.map((m) => (
+            <TeamMemberCard key={m.title} {...m} />
+          ))}
+        </div>
+
+        <div className="mt-16 rounded-3xl bg-[var(--voci-dark-blue)] p-10 text-center text-white">
+          <h3 className="font-display text-2xl font-bold">Join the movement</h3>
+          <p className="mx-auto mt-3 max-w-lg text-sm text-white/85">
+            Cohort 2 recruitment and expanded leadership roles — apply or partner with VOCI.
           </p>
-          <div className="mt-6 flex justify-center gap-4">
-            <Link href="/apply"><Button className="btn-pill bg-[var(--voci-red)]">Apply</Button></Link>
-            <Link href="/leadership"><Button variant="outline" className="border-white text-white">Governance</Button></Link>
+          <div className="mt-8 flex flex-wrap justify-center gap-4">
+            <Link href="/apply">
+              <Button className="btn-pill bg-[var(--voci-red)]">Apply</Button>
+            </Link>
+            <Link href="/leadership">
+              <Button variant="outline" className="btn-pill border-white text-white hover:bg-white/10">
+                Governance model
+              </Button>
+            </Link>
+            <Link href="/gallery">
+              <Button variant="outline" className="btn-pill border-white/40 text-white hover:bg-white/10">
+                Session gallery
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
