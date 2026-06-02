@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHero } from "@/components/marketing/page-hero";
+import { GalleryPageHero } from "@/components/marketing/gallery-page-hero";
 import { SectionHeader } from "@/components/marketing/section-header";
 import { EventsNewsletterForm } from "@/components/marketing/events-newsletter-form";
 import { PUBLIC_EVENTS, googleCalendarUrl, getEventTypeSummary } from "@/lib/content/events";
@@ -21,13 +21,14 @@ export const metadata = publicPageMetadata(
   "VOCI events and engagements — cohort sessions, workshops, hub launches, and recruitment at Murang'a University."
 );
 
-export default function EventsPage() {
+export default async function EventsPage() {
   const eventTypes = getEventTypeSummary();
   return (
     <>
-      <PageHero
+      <GalleryPageHero
         title="VOCI Events & Engagements"
         subtitle="Speaker series, workshops, and transformative experiences designed to inspire and connect."
+        slot={3}
       />
 
       <section className="bg-white py-20">

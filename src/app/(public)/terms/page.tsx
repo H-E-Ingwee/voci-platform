@@ -1,4 +1,4 @@
-import { PageHero } from "@/components/marketing/page-hero";
+import { GalleryPageHero } from "@/components/marketing/gallery-page-hero";
 import { SectionHeader } from "@/components/marketing/section-header";
 import { SITE } from "@/lib/constants";
 import Link from "next/link";
@@ -14,7 +14,7 @@ const LAST_UPDATED = "May 2026";
 export default function TermsPage() {
   return (
     <>
-      <PageHero title="Terms of Service" subtitle="Standards for participation in VOCI programmes." />
+      <GalleryPageHero title="Terms of Service" subtitle="Standards for participation in VOCI programmes." slot={7} />
       <section className="py-16">
         <div className="mx-auto max-w-3xl px-4">
           <SectionHeader subtitle="TERMS" title="Programme agreement" className="text-left mb-4" />

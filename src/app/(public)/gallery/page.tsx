@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHero } from "@/components/marketing/page-hero";
+import { GalleryPageHero } from "@/components/marketing/gallery-page-hero";
 import { SessionGallery } from "@/components/marketing/session-gallery";
 import { getPublishedGallery } from "@/lib/content/gallery";
 import { Button } from "@/components/ui/button";
@@ -17,9 +17,10 @@ export default async function GalleryPage() {
 
   return (
     <>
-      <PageHero
+      <GalleryPageHero
         title="Session Gallery"
         subtitle={`${items.length} moments from Cohort 1 — communication, branding, leadership, and hub life.`}
+        slot={8}
       />
       <section className="mx-auto max-w-6xl px-4 py-16">
         {items.length === 0 ? (

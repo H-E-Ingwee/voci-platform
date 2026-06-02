@@ -1,4 +1,4 @@
-import { PageHero } from "@/components/marketing/page-hero";
+import { GalleryPageHero } from "@/components/marketing/gallery-page-hero";
 import { SectionHeader } from "@/components/marketing/section-header";
 import { SITE } from "@/lib/constants";
 import Link from "next/link";
@@ -14,7 +14,7 @@ const LAST_UPDATED = "May 2026";
 export default function PrivacyPage() {
   return (
     <>
-      <PageHero title="Privacy Policy" subtitle="How we protect your data and trust." />
+      <GalleryPageHero title="Privacy Policy" subtitle="How we protect your data and trust." slot={6} />
       <section className="py-16">
         <div className="mx-auto max-w-3xl px-4">
           <SectionHeader subtitle="POLICY" title="Your privacy matters" className="text-left mb-4" />

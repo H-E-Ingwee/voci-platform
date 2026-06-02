@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHero } from "@/components/marketing/page-hero";
+import { GalleryPageHero } from "@/components/marketing/gallery-page-hero";
 import { SectionHeader } from "@/components/marketing/section-header";
 import { ProgramTabs } from "@/components/marketing/program-tabs";
 import { StatCounter } from "@/components/marketing/stat-counter";
@@ -39,12 +39,13 @@ const pillarColors: Record<string, { bg: string; border: string; icon: string }>
   gold: { bg: "bg-yellow-50", border: "border-[var(--voci-gold)]", icon: "text-[var(--voci-gold)]" },
 };
 
-export default function ProgramsPage() {
+export default async function ProgramsPage() {
   return (
     <>
-      <PageHero
+      <GalleryPageHero
         title="Transformative Programs"
         subtitle="Five expansion sectors united by three core pillars — campus cohort to global partnerships."
+        slot={2}
       >
         <div className="mt-10 flex flex-wrap justify-center gap-4">
           <Link href="/apply">
@@ -58,7 +59,7 @@ export default function ProgramsPage() {
             </Button>
           </Link>
         </div>
-      </PageHero>
+      </GalleryPageHero>
 
       <section className="py-12 bg-[var(--voci-blue)]/5">
         <div className="mx-auto max-w-6xl px-4">

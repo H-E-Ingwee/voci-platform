@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHero } from "@/components/marketing/page-hero";
+import { GalleryPageHero } from "@/components/marketing/gallery-page-hero";
 import { SectionHeader } from "@/components/marketing/section-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Badge } from "@/components/ui/badge";
@@ -21,9 +21,10 @@ export default async function ResourcesPage() {
 
   return (
     <>
-      <PageHero
+      <GalleryPageHero
         title="Resources"
         subtitle="Curated curriculum materials, tools, and references for your growth journey."
+        slot={5}
       />
 
       <section className="py-16">

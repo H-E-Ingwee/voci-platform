@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHero } from "@/components/marketing/page-hero";
+import { GalleryPageHero } from "@/components/marketing/gallery-page-hero";
 import { SectionHeader } from "@/components/marketing/section-header";
 import { COHORT_REPORT } from "@/lib/content/cohort-report";
 import { Button } from "@/components/ui/button";
@@ -11,12 +11,13 @@ export const metadata = publicPageMetadata(
   "VOCI Cohort 1 outcomes at MUT — sessions, hubs, curriculum pillars, and the path to Cohort 2."
 );
 
-export default function CohortReportPage() {
+export default async function CohortReportPage() {
   return (
     <>
-      <PageHero
+      <GalleryPageHero
         title="Cohort 1 Progress Report"
         subtitle={`${COHORT_REPORT.period} · ${COHORT_REPORT.campus} · Ref ${COHORT_REPORT.ref} v${COHORT_REPORT.version}`}
+        slot={4}
       />
 
       <section className="mx-auto max-w-6xl px-4 py-12">

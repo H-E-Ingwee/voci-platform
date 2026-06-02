@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHero } from "@/components/marketing/page-hero";
+import { GalleryPageHero } from "@/components/marketing/gallery-page-hero";
 import { SectionHeader } from "@/components/marketing/section-header";
 import { INITIATIVES } from "@/lib/content/programs-detail";
 import { SITE } from "@/lib/constants";
@@ -92,12 +92,13 @@ const engagementAreas = [
   },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
   return (
     <>
-      <PageHero
+      <GalleryPageHero
         title="The Voice of Change Initiative"
         subtitle="A values-driven, global movement for transformative communication and principled leadership"
+        slot={1}
       />
 
       {/* Narrative Section */}
