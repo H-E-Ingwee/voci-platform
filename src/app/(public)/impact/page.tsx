@@ -6,7 +6,7 @@ import { StatCounter } from "@/components/marketing/stat-counter";
 import { ImpactTestimonials } from "@/components/marketing/impact-testimonials";
 import { DarkCtaBand } from "@/components/marketing/sections/dark-cta-band";
 import { getPublicImpactStats, PUBLIC_IMPACT_CARDS, PUBLIC_IMPACT_COUNTERS } from "@/lib/content/public-impact";
-import { getMarketingHeroImage } from "@/lib/content/hero-media";
+import { getHeroImageForSlot } from "@/lib/content/hero-media";
 import { BRAND } from "@/lib/content/brand";
 import { Button } from "@/components/ui/button";
 import { PartnersMarquee } from "@/components/marketing/partners-marquee";
@@ -36,7 +36,7 @@ const communityEngagement = [
 
 export default async function ImpactPage() {
   const stats = getPublicImpactStats();
-  const heroImage = await getMarketingHeroImage();
+  const heroImage = await getHeroImageForSlot(8);
 
   return (
     <>

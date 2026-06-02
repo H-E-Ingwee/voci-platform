@@ -1,6 +1,6 @@
 import { PageHero } from "@/components/marketing/page-hero";
 import { LeadershipGovernance } from "@/components/marketing/leadership-governance";
-import { getMarketingHeroImage } from "@/lib/content/hero-media";
+import { getHeroImageForSlot } from "@/lib/content/hero-media";
 import { getGalleryPortraitUrls } from "@/lib/content/marketing-portraits";
 import { publicPageMetadata } from "@/lib/seo/metadata";
 
@@ -11,7 +11,7 @@ export const metadata = publicPageMetadata(
 
 export default async function LeadershipPage() {
   const [heroImage, heroPortraits] = await Promise.all([
-    getMarketingHeroImage(),
+    getHeroImageForSlot(10),
     getGalleryPortraitUrls(6),
   ]);
 

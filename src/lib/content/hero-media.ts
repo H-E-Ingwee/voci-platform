@@ -20,16 +20,15 @@ export async function getGalleryHeroImages(count = 12): Promise<string[]> {
   }
 }
 
-/** Primary hero image — featured gallery photo or Pexels fallback */
+/** Primary hero image — gallery photo chosen for the home page or fallback. */
 export async function getMarketingHeroImage(): Promise<string> {
-  const images = await getGalleryHeroImages(1);
-  return images[0] ?? BRAND.heroImageFallback;
+  return getHeroImageForSlot(0);
 }
 
 /**
  * Pick a gallery image by page "slot" index.
  * Each page gets a different photo from the gallery pool.
- * Falls back to the Pexels URL if gallery is empty.
+ * Falls back to the Pexels URL if the gallery is empty.
  */
 export async function getHeroImageForSlot(slot: number): Promise<string> {
   const images = await getGalleryHeroImages(20);

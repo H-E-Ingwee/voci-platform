@@ -4,7 +4,7 @@ import { SectionHeader } from "@/components/marketing/section-header";
 import { TeamMemberCard } from "@/components/marketing/team-member-card";
 import { EXECUTIVE_TEAM, CHAPTER_LEADERS } from "@/lib/content/governance";
 import { withGalleryPortraits } from "@/lib/content/marketing-portraits";
-import { getMarketingHeroImage } from "@/lib/content/hero-media";
+import { getHeroImageForSlot } from "@/lib/content/hero-media";
 import { Button } from "@/components/ui/button";
 import { publicPageMetadata } from "@/lib/seo/metadata";
 
@@ -15,7 +15,7 @@ export const metadata = publicPageMetadata(
 
 export default async function TeamPage() {
   const [heroImage, executives, chapterLeaders] = await Promise.all([
-    getMarketingHeroImage(),
+    getHeroImageForSlot(9),
     withGalleryPortraits([...EXECUTIVE_TEAM]),
     withGalleryPortraits([...CHAPTER_LEADERS]),
   ]);
