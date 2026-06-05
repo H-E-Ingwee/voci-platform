@@ -26,7 +26,7 @@ describe("attendanceTier", () => {
 
 describe("getReadingChallengeProgress", () => {
   it("caps day count at total days", () => {
-    const { day, totalDays } = getReadingChallengeProgress("2020-01-01", 31);
+    const { day, totalDays } = getReadingChallengeProgress("2026-01-10", 31);
     expect(day).toBeLessThanOrEqual(totalDays);
     expect(totalDays).toBe(31);
   });

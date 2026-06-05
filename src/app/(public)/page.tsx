@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { HomeHero } from "@/components/marketing/home-hero";
 import { SectionHeader } from "@/components/marketing/section-header";
 import { StatCounter } from "@/components/marketing/stat-counter";
@@ -42,6 +43,48 @@ export default function HomePage() {
       />
       {/* Hero Section */}
       <HomeHero />
+
+      <section className="py-16 bg-white">
+        <div className="mx-auto max-w-6xl px-4">
+          <SectionHeader
+            subtitle="START HERE"
+            subtitleClass="text-[var(--voci-red)]"
+            title="Choose the path that fits you best"
+            description="Whether you are stepping into leadership or building a partnership, the next step is clearer when you know where to begin."
+            className="mb-10"
+          />
+          <div className="grid gap-6 lg:grid-cols-3">
+            <Card className="group rounded-3xl border-[var(--voci-blue)]/15 bg-gradient-to-br from-[var(--voci-blue)]/8 to-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--voci-blue)]">For young leaders</p>
+              <h3 className="mt-3 font-display text-2xl font-bold text-[var(--voci-dark-blue)]">Build your voice and confidence</h3>
+              <p className="mt-3 text-[var(--voci-gray-text)]">Discover the three pillars, apply your learning, and begin a practical leadership journey designed for real growth.</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/apply"><Button size="lg" className="btn-pill bg-[var(--voci-red)] text-white">Apply now</Button></Link>
+                <Link href="/programs"><Button variant="outline" size="lg" className="btn-pill">Explore programs</Button></Link>
+              </div>
+            </Card>
+
+            <Card className="group rounded-3xl border-[var(--voci-gold)]/20 bg-gradient-to-br from-[var(--voci-gold)]/10 to-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--voci-gold)]">For partners & educators</p>
+              <h3 className="mt-3 font-display text-2xl font-bold text-[var(--voci-dark-blue)]">Bring VOCI to your community</h3>
+              <p className="mt-3 text-[var(--voci-gray-text)]">Connect with us to design workshops, leadership programmes, and impact experiences that help young people lead with purpose.</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/contact"><Button size="lg" className="btn-pill bg-[var(--voci-blue)] text-white">Contact us</Button></Link>
+                <Link href="/partner"><Button variant="outline" size="lg" className="btn-pill">Partner with VOCI</Button></Link>
+              </div>
+            </Card>
+
+            <Card className="group rounded-3xl border-[var(--voci-dark-blue)]/10 bg-[var(--voci-light-blue)]/80 p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--voci-dark-blue)]">Already part of VOCI?</p>
+              <h3 className="mt-3 font-display text-2xl font-bold text-[var(--voci-dark-blue)]">Return to your learning hub</h3>
+              <p className="mt-3 text-[var(--voci-gray-text)]">Use the portal to continue your sessions, access resources, and stay connected to your cohort and mentor journey.</p>
+              <div className="mt-6">
+                <Link href="/login"><Button size="lg" className="btn-pill w-full bg-[var(--voci-dark-blue)] text-white">Open the portal</Button></Link>
+              </div>
+            </Card>
+          </div>
+        </div>
+      </section>
 
       <section className="py-20 bg-[var(--voci-light-blue)]">
         <div className="mx-auto max-w-6xl px-4">
@@ -240,16 +283,19 @@ export default function HomePage() {
           />
           <div className="grid gap-6 md:grid-cols-3">
             {CURRICULUM_PILLARS.map((pillar, idx) => (
-              <div
+              <Card
                 key={pillar.id}
-                className="rounded-2xl border border-[var(--voci-border)] bg-white p-6 shadow-sm transition hover:shadow-md"
+                animate
+                className="rounded-3xl border-[var(--voci-border)]/80 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--voci-blue)]/35 hover:shadow-lg"
               >
                 <p className="text-xs font-bold uppercase tracking-wider text-[var(--voci-gold)]">
                   Pillar {idx + 1}
                 </p>
                 <h3 className="mt-2 font-display text-lg font-bold text-[var(--voci-dark-blue)]">{pillar.title}</h3>
                 <p className="mt-2 text-sm text-[var(--voci-gray-text)]">{pillar.summary}</p>
-              </div>
+                <p className="mt-4 text-xs uppercase tracking-[0.18em] text-[var(--voci-red)] font-semibold">Why it matters</p>
+                <p className="mt-1 text-sm text-[var(--voci-gray-text)]">Build practical influence, stronger presence, and leadership confidence in real environments.</p>
+              </Card>
             ))}
           </div>
           <div className="mt-10 flex flex-wrap justify-center gap-4">
