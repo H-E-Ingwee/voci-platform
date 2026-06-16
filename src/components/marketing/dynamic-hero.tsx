@@ -15,22 +15,36 @@ const HERO_STATS = [
 
 export function DynamicHero({
   backgroundImage = BRAND.heroImageFallback,
+  backgroundImages = [],
   videoUrl,
 }: {
   backgroundImage?: string;
+  backgroundImages?: string[];
   videoUrl?: string;
 }) {
-  const [loaded, setLoaded] = useState(false);
+  const [loaded] = useState(true);
   const [offset, setOffset] = useState(0);
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  const slideImages = backgroundImages.length ? backgroundImages : [backgroundImage];
+  const activeImage = slideImages[currentSlide % slideImages.length] ?? backgroundImage;
 
   useEffect(() => {
-    setLoaded(true);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
-    const onScroll = () => setOffset(window.scrollY * 0.25);
+    if (reduced || slideImages.length < 2) return;
+
+    const timer = window.setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % slideImages.length);
+    }, 6000);
+
+    const onScroll = () => setOffset(window.scrollY * 0.18);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [slideImages.length]);
 
   return (
     <section className="relative min-h-[88vh] overflow-hidden">
@@ -46,10 +60,11 @@ export function DynamicHero({
         />
       ) : (
         <div
-          className="absolute inset-0 bg-cover bg-center transition-transform duration-100"
+          className="absolute inset-0 bg-cover bg-center transition-all duration-1000"
           style={{
-            backgroundImage: `url(${backgroundImage})`,
+            backgroundImage: `url(${activeImage})`,
             transform: `translateY(${offset}px) scale(1.05)`,
+            filter: "saturate(1.05)",
           }}
           aria-hidden
         />
@@ -68,7 +83,7 @@ export function DynamicHero({
           <div className="mx-auto flex flex-wrap items-center justify-center gap-2">
             <div className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2 text-sm font-semibold text-white/90 backdrop-blur-sm">
               <Sparkles className="h-4 w-4 text-[var(--voci-gold)]" />
-              Empowering voices with clarity, confidence, and purpose
+              Powered by real VOCI community photos, stories, and leadership moments
             </div>
             {!videoUrl && (
               <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/80 backdrop-blur-sm">
@@ -82,7 +97,7 @@ export function DynamicHero({
           </h1>
 
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-white/85 md:text-xl">
-            VOCI equips young leaders with communication mastery, authentic personal branding, and principled influence.
+            VOCI equips young leaders with communication mastery, authentic personal branding, and principled influence through real community experiences.
           </p>
 
           <div className="mt-10 flex flex-wrap justify-center gap-4">
@@ -103,7 +118,19 @@ export function DynamicHero({
           </div>
         </div>
 
-        <div className="mt-16 grid gap-4 sm:grid-cols-3">
+        <div className="mt-8 flex items-center justify-center gap-2">
+          {slideImages.map((_, index) => (
+            <button
+              key={index}
+              type="button"
+              onClick={() => setCurrentSlide(index)}
+              aria-label={`Show hero slide ${index + 1}`}
+              className={`h-2.5 rounded-full transition-all duration-300 ${index === currentSlide ? "w-8 bg-[var(--voci-gold)]" : "w-2.5 bg-white/60 hover:bg-white/90"}`}
+            />
+          ))}
+        </div>
+
+        <div className="mt-10 grid gap-4 sm:grid-cols-3">
           {HERO_STATS.map((s, i) => (
             <div
               key={s.label}
